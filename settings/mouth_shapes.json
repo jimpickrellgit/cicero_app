@@ -1,0 +1,436 @@
+{
+  "X": {
+    "jaw": 0,
+    "morphs": {}
+  },
+  "A": {
+    "jaw": 0,
+    "morphs": {
+      "V_Explosive": 1,
+      "V_Dental_Lip": 0.6
+    }
+  },
+  "B": {
+    "jaw": 3,
+    "morphs": {
+      "V_Affricate": 0.5,
+      "V_Wide": 0.2,
+      "V_Tight_O": 0.4
+    }
+  },
+  "C": {
+    "jaw": 7,
+    "morphs": {
+      "V_Open": 0.4,
+      "V_Wide": 0.3,
+      "Mouth_Funnel": 0.2,
+      "V_Tight_O": 0.2
+    }
+  },
+  "D": {
+    "jaw": 12,
+    "morphs": {
+      "V_Open": 0.8
+    }
+  },
+  "E": {
+    "jaw": 8.5,
+    "morphs": {
+      "V_Tight_O": 1.35,
+      "V_Open": 0.3,
+      "V_Tight": 0.2
+    }
+  },
+  "F": {
+    "jaw": 3,
+    "morphs": {
+      "V_Tight_O": 1,
+      "V_Open": 0.05
+    }
+  },
+  "G": {
+    "jaw": 1,
+    "morphs": {
+      "V_Dental_Lip": 0.9,
+      "V_Affricate": 0.1,
+      "V_Tight_O": 0.7,
+      "V_Wide": 0.15,
+      "V_Open": 0.05
+    }
+  },
+  "H": {
+    "jaw": 7,
+    "morphs": {
+      "V_Open": 0.4,
+      "V_Tongue_up": 1.5,
+      "V_Tight_O": 0.6
+    }
+  },
+  "_life": {
+    "head": 1,
+    "smooth": 0.8,
+    "nod": 1,
+    "blinkEvery": 3.5,
+    "idleAfter": 3,
+    "wander": 20
+  },
+  "_hair": {
+    "cutoff": 0.54,
+    "density": 3.8,
+    "brightness": 0.45
+  },
+  "_emotions": {
+    "recipes": {
+      "pleased": {
+        "face": {
+          "Smile": 0.5,
+          "Corners_Up": 0.3,
+          "Cheek_Raise": 0.4,
+          "Brow_Raise_Outer": 0.15,
+          "Upper_Lip_Raise": 0.2,
+          "Jaw_Open": 5
+        },
+        "motion": {
+          "head": 0.3,
+          "nod": 0.3,
+          "pitch": -1.5,
+          "tilt": 0,
+          "away": 0
+        }
+      },
+      "amused": {
+        "face": {
+          "Smile": 0.2,
+          "Corners_Up": 0.35,
+          "Cheek_Raise": 0.35,
+          "Eye_Squint": 0.3,
+          "Dimple": 0.45,
+          "Upper_Lip_Raise": 0.3,
+          "Jaw_Open": 2,
+          "Corners_Down": 0
+        },
+        "motion": {
+          "head": 0.2,
+          "nod": 0.2,
+          "pitch": -0.5,
+          "tilt": 4,
+          "away": 0.2
+        }
+      },
+      "displeased": {
+        "face": {
+          "Brow_Down": 0.6,
+          "Eye_Squint": 0.3,
+          "Nose_Wrinkle": 0.2,
+          "Lips_Press": 0.3,
+          "Corners_Down": 0.3,
+          "Jaw_Clench": 0.3
+        },
+        "motion": {
+          "head": 0.1,
+          "nod": 0.5,
+          "pitch": 1.5,
+          "tilt": 0,
+          "away": -0.3
+        }
+      },
+      "sad": {
+        "face": {
+          "Brow_Raise_Inner": 0.6,
+          "Corners_Down": 0.5,
+          "Eye_Squint": 0.1
+        },
+        "motion": {
+          "head": -0.4,
+          "nod": -0.4,
+          "pitch": 4,
+          "tilt": 2,
+          "away": 0.6
+        }
+      },
+      "surprised": {
+        "face": {
+          "Eye_Widen": 0.6,
+          "Brow_Raise_Inner": 0.4,
+          "Brow_Raise_Outer": 0.6
+        },
+        "motion": {
+          "head": 0.2,
+          "nod": 0,
+          "pitch": -2,
+          "tilt": 0,
+          "away": -0.3
+        }
+      }
+    },
+    "timing": {
+      "hold": 1.5,
+      "sustain": 0.6,
+      "fade": 8,
+      "mouth": 0.5
+    }
+  },
+  "_style": {
+    "Cuauht\u00e9moc": {
+      "head": 1,
+      "smooth": 0.8,
+      "nod": 1,
+      "blinkEvery": 3.5,
+      "idleAfter": 3,
+      "wander": 20
+    },
+    "Frida Kahlo": {
+      "head": 1,
+      "smooth": 0.8,
+      "nod": 1,
+      "blinkEvery": 3.5,
+      "idleAfter": 3,
+      "wander": 20
+    },
+    "Cicero": {
+      "head": 1,
+      "smooth": 0.8,
+      "nod": 1,
+      "blinkEvery": 3.5,
+      "idleAfter": 3,
+      "wander": 20
+    },
+    "Salvador Dal\u00ed": {
+      "head": 1,
+      "smooth": 0.8,
+      "nod": 1,
+      "blinkEvery": 3.5,
+      "idleAfter": 3,
+      "wander": 20
+    }
+  },
+  "_twist": {
+    "on": true,
+    "upper": 0.5,
+    "fore": 0.5
+  },
+  "_light": {
+    "brightness": 1.7,
+    "pbr": true
+  },
+  "_face": {
+    "Frida Kahlo": {
+      "mouth": {
+        "X": {
+          "jaw": 0,
+          "morphs": {}
+        },
+        "A": {
+          "jaw": 0,
+          "morphs": {
+            "V_Explosive": 1,
+            "V_Dental_Lip": 0.6
+          }
+        },
+        "B": {
+          "jaw": 3,
+          "morphs": {
+            "V_Affricate": 0.5,
+            "V_Wide": 0.2,
+            "V_Tight_O": 0.4
+          }
+        },
+        "C": {
+          "jaw": 7,
+          "morphs": {
+            "V_Open": 0.4,
+            "V_Wide": 0.3,
+            "Mouth_Funnel": 0.2,
+            "V_Tight_O": 0.2
+          }
+        },
+        "D": {
+          "jaw": 12,
+          "morphs": {
+            "V_Open": 0.8
+          }
+        },
+        "E": {
+          "jaw": 8.5,
+          "morphs": {
+            "V_Tight_O": 1.35,
+            "V_Open": 0.3,
+            "V_Tight": 0.2
+          }
+        },
+        "F": {
+          "jaw": 3,
+          "morphs": {
+            "V_Tight_O": 1,
+            "V_Open": 0.05
+          }
+        },
+        "G": {
+          "jaw": 1,
+          "morphs": {
+            "V_Dental_Lip": 0.9,
+            "V_Affricate": 0.1,
+            "V_Tight_O": 0.7,
+            "V_Wide": 0.15,
+            "V_Open": 0.05
+          }
+        },
+        "H": {
+          "jaw": 7,
+          "morphs": {
+            "V_Open": 0.4,
+            "V_Tongue_up": 1.5,
+            "V_Tight_O": 0.6
+          }
+        }
+      },
+      "emotion_faces": {
+        "pleased": {
+          "Smile": 0.5,
+          "Corners_Up": 0.3,
+          "Cheek_Raise": 0.4,
+          "Brow_Raise_Outer": 0.15,
+          "Upper_Lip_Raise": 0.2,
+          "Jaw_Open": 5
+        },
+        "amused": {
+          "Smile": 0.2,
+          "Corners_Up": 0.35,
+          "Cheek_Raise": 0.35,
+          "Eye_Squint": 0.3,
+          "Dimple": 0.45,
+          "Upper_Lip_Raise": 0.3,
+          "Jaw_Open": 2,
+          "Corners_Down": 0
+        },
+        "displeased": {
+          "Brow_Down": 0.6,
+          "Eye_Squint": 0.3,
+          "Nose_Wrinkle": 0.2,
+          "Lips_Press": 0.3,
+          "Corners_Down": 0.3,
+          "Jaw_Clench": 0.3
+        },
+        "sad": {
+          "Brow_Raise_Inner": 0.6,
+          "Corners_Down": 0.5,
+          "Eye_Squint": 0.1
+        },
+        "surprised": {
+          "Eye_Widen": 0.6,
+          "Brow_Raise_Inner": 0.4,
+          "Brow_Raise_Outer": 0.6
+        }
+      }
+    },
+    "Salvador Dal\u00ed": {
+      "mouth": {
+        "X": {
+          "jaw": 0,
+          "morphs": {}
+        },
+        "A": {
+          "jaw": 0,
+          "morphs": {
+            "V_Explosive": 1,
+            "V_Dental_Lip": 0.6
+          }
+        },
+        "B": {
+          "jaw": 3,
+          "morphs": {
+            "V_Affricate": 0.5,
+            "V_Wide": 0.2,
+            "V_Tight_O": 0.4
+          }
+        },
+        "C": {
+          "jaw": 7,
+          "morphs": {
+            "V_Open": 0.4,
+            "V_Wide": 0.3,
+            "Mouth_Funnel": 0.2,
+            "V_Tight_O": 0.2
+          }
+        },
+        "D": {
+          "jaw": 12,
+          "morphs": {
+            "V_Open": 0.8
+          }
+        },
+        "E": {
+          "jaw": 8.5,
+          "morphs": {
+            "V_Tight_O": 1.35,
+            "V_Open": 0.3,
+            "V_Tight": 0.2
+          }
+        },
+        "F": {
+          "jaw": 3,
+          "morphs": {
+            "V_Tight_O": 1,
+            "V_Open": 0.05
+          }
+        },
+        "G": {
+          "jaw": 1,
+          "morphs": {
+            "V_Dental_Lip": 0.9,
+            "V_Affricate": 0.1,
+            "V_Tight_O": 0.7,
+            "V_Wide": 0.15,
+            "V_Open": 0.05
+          }
+        },
+        "H": {
+          "jaw": 7,
+          "morphs": {
+            "V_Open": 0.4,
+            "V_Tongue_up": 1.5,
+            "V_Tight_O": 0.6
+          }
+        }
+      },
+      "emotion_faces": {
+        "pleased": {
+          "Smile": 0.5,
+          "Corners_Up": 0.3,
+          "Cheek_Raise": 0.4,
+          "Brow_Raise_Outer": 0.15,
+          "Upper_Lip_Raise": 0.2,
+          "Jaw_Open": 5
+        },
+        "amused": {
+          "Smile": 0.2,
+          "Corners_Up": 0.35,
+          "Cheek_Raise": 0.35,
+          "Eye_Squint": 0.3,
+          "Dimple": 0.45,
+          "Upper_Lip_Raise": 0.3,
+          "Jaw_Open": 2,
+          "Corners_Down": 0
+        },
+        "displeased": {
+          "Brow_Down": 0.6,
+          "Eye_Squint": 0.3,
+          "Nose_Wrinkle": 0.2,
+          "Lips_Press": 0.3,
+          "Corners_Down": 0.3,
+          "Jaw_Clench": 0.3
+        },
+        "sad": {
+          "Brow_Raise_Inner": 0.6,
+          "Corners_Down": 0.5,
+          "Eye_Squint": 0.1
+        },
+        "surprised": {
+          "Eye_Widen": 0.6,
+          "Brow_Raise_Inner": 0.4,
+          "Brow_Raise_Outer": 0.6
+        }
+      }
+    }
+  }
+}

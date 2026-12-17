@@ -1,0 +1,2128 @@
+<!doctype html>
+<!-- File:      index.html
+     Location:  cicero_app_v10/cicero_head/frontend/index.html
+     Copyright (c) 2026 Jim Pickrell. All rights reserved.
+     Date:      2026-12-14
+     Version:   10.2.3
+     Last modified: 2026-12-14 (10.2.3: the debug line also gives the sound size of each sentence received, to compare
+                    with the server's log (is the sentence that arrives as number 2 really sentence 2?))
+     Earlier:       2026-12-14 (10.2.2: debug line in the browser console for EVERY update the head receives, with the
+                    clock time, the reply, its sentences (or none) and the mood; for finding the lost first
+                    sentence, to be removed afterwards)
+     Earlier:       2026-12-14 (10.2.1: debug lines in the browser console for his reply's sentences: each time
+                    sentences arrive (which reply, which sentences, whether the head was still loading),
+                    when sentences that arrived while it was loading are replaced by newer ones before
+                    they were used, and when he decides to stay quiet (a reply that starts after sentence
+                    1); nothing else changed)
+     Earlier:       2026-12-07 (9.6.1: the jaw is the outermost bone named CC_Base_JawRoot. Some CC5 exports
+                    (Frida, Dalí) have two bones of that name, one inside the other; the lower teeth
+                    hang on the outer one (CC_Base_Teeth02), the chin's skin on the inner one. The last
+                    one found (the inner) was turned, so the chin moved and the teeth did not. Turning
+                    the outer one moves both. The model report says how many there are)
+     Earlier:       2026-12-07 (9.6.0: (1) CC5-style materials: a switch on the Light tab. The .fbx loader gives
+                    every material an old-style "Phong" surface, which drew CC5 skin too dark and grey; CC5's
+                    own materials are physically based ("Pbr" in its .json). With the switch on, each
+                    material of an .fbx head is redrawn as a physically based surface (three.js
+                    MeshStandardMaterial) with the same colour image, bump detail (normal map) and
+                    transparency, a medium-matte surface (roughness 0.6) and no metal. Lights unchanged.
+                    Shared by all characters, saved with the light settings ("_light": pbr).
+                    (2) Mouth shapes and emotion faces are per character: saved for the character shown
+                    ("_face" -> his name); a character without his own uses the shared set saved before.
+                    "Match Cicero values" (Mouth and Emotions tabs) copies Cicero's into the character
+                    shown; "Restore Default Settings" still sets the tab back to the starting values.
+                    Emotion motion and timing stay shared. (3) The tabs are laid out five to a row)
+     Earlier:       2026-12-07 (9.5.2: the iris tinting of 9.5.0/9.5.1 removed again: eyes are drawn exactly as
+                    exported (characters get brown eyes by choosing them in CC5). The Light tab stays)
+     Earlier:       2026-12-07 (9.5.1: the iris is tinted only when the texture's iris is grey (as CC5 exports
+                    it with its default eyes). An iris that already has its colour in the texture (e.g.
+                    eyes replaced in CC5 with dark brown ones) is left exactly as exported: 9.5.0 turned
+                    those light grey)
+     Earlier:       2026-12-07 (9.5.0: iris colour and light. (1) CC5 exports a grey iris texture and colours
+                    it with its eye shader; Python reads that colour from the .json CC5 exports next to
+                    the .fbx (eye_colors). Here the iris area of each eye's texture (its grey part around
+                    the centre: radius measured from the texture itself) is tinted so that its average
+                    becomes that colour, keeping the texture's detail. No .json: one console line, the
+                    iris stays as exported. (2) Light tab: Brightness multiplies all three lights (1 =
+                    as before); saved with the mouth shapes as "_light", shared by all characters)
+     Earlier:       2026-12-07 (9.4.3: 9.4.2 stopped every .fbx head from loading ("Cannot access
+                    'textureReport' before initialization"): the report's variable is now declared before
+                    the head is loaded)
+     Earlier:       2026-12-07 (9.4.2: textures are no longer missing silently: for each .fbx head, one browser
+                    console line says how many textures were found in its texture folder, how many are
+                    inside the .fbx itself, and names every texture the model asks for that is in
+                    neither (an error line). The same count is in the Configuration panel's model report)
+     Earlier:       2026-12-06 (9.4.1: the Mouth and Emotions tabs' note for a character not made in CC5 no
+                    longer says "him")
+     Earlier:       2026-11-24 (9.4.0: characters not made in Character Creator 5. Python says which skeleton the
+                    model has (skeleton: cc5, mixamo = Mixamo-compatible from Mixamo, Meshy or elsewhere,
+                    or unknown). Only a CC5 character gets mouth shapes, jaw, blinks, emotion faces, the
+                    mustache and arm twist; the others are still shown and speak with a still face.
+                    Mixamo-compatible: head, neck, spine and eyes move on his own bones (found by the same
+                    "Hips" prefix rule as the animations), and his idle is the first animation in
+                    animation_library_mixamo.fbx, played on his bones as it is (no conversion: only the
+                    prefix is renamed and the hips' movement scaled to his size). The camera aims at the
+                    CC5 head bone, else the Mixamo-compatible Head bone, else at eye height estimated from
+                    the bones' extents (93% of the way up). The Mouth and Emotions tabs say they do not
+                    apply; one line in the browser console says what was found)
+     Earlier:       2026-11-24 (9.3.0: Demos tab: which characters each link shows. "Plain link": the characters
+                    the plain address shows (ticked = shown). Demo lists: a one-word link each
+                    (e.g. …:8501/?latin) with its own characters; add, remove, tick. Saved with Save
+                    settings (settings/demos.json). The tabs wrap onto a second line when they do not fit)
+     Earlier:       2026-11-24 (9.2.0: Body tab: CC5's twist bones (UpperarmTwist, ForearmTwist) share the
+                    arms' roll when a Mixamo animation is converted, so sleeves and shoulders twist along
+                    the arm instead of all at the shoulder. A switch turns it off (the twist bones then
+                    just ride along, as before); two sliders set how much of the roll is spread (upper
+                    arm, forearm). Saved with the mouth shapes as "_twist")
+     Earlier:       2026-11-24 (9.1.0: an .fbx head and its texture folder are kept in the browser's own
+                    storage (Cache Storage), labelled with each file's size and date from the server;
+                    later loads (page switches, reloads, later visits) take them from there instead of
+                    downloading them again; a changed file is downloaded again and replaces the stored
+                    one. One line in the browser console says which it was, with size and time)
+     Earlier:       2026-11-20 (9.0.1: each sentence is sent only once: Python sends only the parts not sent
+                    before, with the index of the first one (first); they are added to the parts
+                    already here. A missing part (should never happen) is reported in the console,
+                    and he stops after the parts he has instead of waiting)
+     Earlier:       2026-11-20 (9.0.0: speech in parts: a reply arrives one sentence at a time (parts: each
+                    with its own audio, mouth cues and loudness); he starts with the first and plays
+                    each next one as soon as the one before ends. Parts that arrive while he talks are
+                    queued; while more are coming (more), he counts as still talking between them.
+                    A new turn id (nonce) starts over. The tuner plays a single sentence as before)
+     Earlier:       2026-11-20 (8.0.7: the mustache is also found as a mesh skinned to a bone named mustache or
+                    moustache: CC5 exports an accessory as an unnamed mesh (e.g. Mesh_2) on a bone of
+                    the accessory's name)
+     Earlier:       2026-11-20 (8.0.6: the mustache is found among the meshes: a mesh whose name contains
+                    "mustache" or "moustache", or a mesh inside an object so named (a CC5 accessory also
+                    has an invisible pivot of the same name, which was found first and has no mesh)
+     Earlier:       2026-11-20 (8.0.5: the tab you are on stays open when you switch to another character
+                    (remembered in the browser), so a setting can be compared across characters)
+     Earlier:       2026-11-20 (8.0.4: Body tab: the Mixamo motion is first turned into the CC5 skeleton's own
+                    frame, worked out from each skeleton's hips, head and thighs (a Mixamo file may stand
+                    another way up or face another way); the hips' movement is scaled by the hips-to-head
+                    distance, not by height along one axis (he flew off and slid around)
+     Earlier:       2026-11-20 (8.0.3: Body tab: the hips' movement is measured from the animation's first
+                    frame, not from the Mixamo skeleton's rest pose (the file keeps its hips somewhere
+                    else at rest, which lifted him far above his place)
+     Earlier:       2026-11-20 (8.0.2: Body tab: any prefix on the Mixamo bone names (mixamorig, mixamorig1,
+                    mixamorig2, … or none): the file's prefix is whatever comes before "Hips" on its
+                    hips bone)
+     Earlier:       2026-11-20 (8.0.1: Body tab: Mixamo animations are converted to the CC5 skeleton while
+                    loading (a table pairs each Mixamo bone with its CC5 bone; each bone follows the
+                    Mixamo bone's turn from its rest pose, corrected for the different rest poses, e.g.
+                    Mixamo's arms straight out against CC5's arms angled down); CC5 animations play as
+                    they are)
+     Earlier:       2026-11-20 (8.0.0: Body tab, a test of body animation: four buttons choose who moves his
+                    body and head: No animation / Head animation only (as before) / Idle overrides head /
+                    Combined (idle body, our head on top). The idle is the first animation in
+                    animation_library.fbx (next to the heads), on the CC5 skeleton. The face, eyes and
+                    jaw always stay ours. Not saved: every page load starts with Head animation only.
+                    Tabs a little narrower, so eight fit)
+     Earlier:       2026-11-04 (7.2.6: a separate mustache (an object whose name contains "mustache" or
+                    "moustache") follows the upper lip: it moves exactly as far as the face shapes move
+                    the head vertex nearest its bottom centre; the vertex number is shown in the
+                    Hair tab's load report, and any problem in the status line)
+     Earlier:       2026-11-03 (7.2.5: tuner: the page's layout (face box, panel, bottom bar) is set as soon as
+                    the first arguments arrive, so the face box has its final size while the head
+                    loads (before, it filled the whole frame and shrank when the head was ready))
+     Earlier:       2026-11-03 (7.2.4: the frame gets its height as soon as Python's first arguments arrive,
+                    so the loading progress is visible (before, the frame stayed 0 px high until the
+                    head had loaded); the tuner tells Python when his head is on screen ({ready})
+                    so the slow voice work waits until then)
+     Earlier:       2026-11-03 (7.2.2: tab names Speaking Style and Listen; new tab Emotion Motion (an
+                    emotion's head motion, moved out of Speaking Style); "Restore Default Settings";
+                    "Reaction magnitude"; panel 580 px wide for seven tabs)
+     Earlier:       2026-11-03 (7.2.1: Listening tab (the listening settings; the page shows its test
+                    recorder under the tuner while this tab is open); panel 500 px wide for six tabs)
+     Earlier:       2026-11-03 (v7.9: Voice tab: a scrolling list of voices; clicking one changes his voice
+                    (nothing plays: ▶ Play and the Speak row then use it); the tab's own text box and
+                    Speak it button are gone, so speaking is in one place only)
+     Earlier:       2026-11-03 (v7.8: Help button next to Back to defaults (help for the tab you are on),
+                    instead of a "How to use" box in each tab; an emotion's head motion and the emotion
+                    timing moved from the Emotions tab to the Life tab)
+     Earlier:       2026-11-03 (v7.7: the Speak row's test sentence is a drop-down list of his "Ask him"
+                    sentences; choosing one makes him say it)
+     Earlier:       2026-11-03 (v7.6: "his last reply" removed from the Speak row: Test sentence and Upload)
+     Earlier:       2026-11-03 (v7.5: a Speak row under Play (Test sentence, his last reply, upload a wav);
+                    emotions can open the jaw and part the lips (Jaw open, Upper lip raise, Lower lip
+                    down), for a natural smile that shows the teeth)
+     Earlier:       2026-11-03 (v7.4: "Undo changes" is now "Back to defaults": it resets the tab you are on
+                    (Mouth, Life, Emotions or Hair) to the starting values; Voice: back to his saved voice.
+                    To go back to the last save, simply do not save)
+     Earlier:       2026-11-03 (v7.3: every slider covers the full range the head can do: head movement and
+                    nods up to 25 × / 20 × normal, emotion head motion up to ±45° down/up and ±40° tilt,
+                    jaw up to 40°, look around up to 90°, eyes up to ±35° sideways and ±25° up/down,
+                    longer timings)
+     Earlier:       2026-11-03 (v7.2: the Play controls under the strip all have the same height and fit
+                    inside the bottom bar; height "window" can leave room below the tuner (reserve))
+     Earlier:       2026-11-03 (v7.1: Voice tab: choose the character's voice, hear it on his face, saved
+                    with Save settings; panel 440 px wide; the tuner can fill the window's height)
+     Earlier:       2026-11-03 (v7: emotions: the character's mood (from his reply) shows on his face
+                    and in his head motion: strongest at once, easing while he talks, peaks on stressed
+                    syllables, fading slowly afterwards, blending into the next mood. Speaking style
+                    (the Life settings) per character. Tuner panel 380 px wide, Save / Undo fixed at
+                    the top, tabs Mouth · Life · Emotions · Hair)
+     Earlier:       2026-10-24 (v6.3: the .fbx loading report is shown only in the tuner panel, never over
+                    the character; loading progress and failures still show in the status line)
+     Earlier:       2026-10-24 (v6.2: .fbx heads: Hair sliders in the tuner (cutoff, density, brightness)
+                    replace v6.1's fixed cutout; saved with the mouth shapes as "_hair")
+     Earlier:       2026-10-24 (v6.1: .fbx heads: hair and lashes drawn as cutout (solid), not see-through)
+     Earlier:       2026-10-24 (v6: a head model can also be an .fbx file, loaded with three.js's
+                    FBXLoader; .glb files load exactly as before. For an .fbx the page shows its
+                    loading progress, any failure, and what it found: mouth shapes and jaw bone)
+     Earlier:       2026-10-21 (v4: the model file comes from Python, per character) -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>Cicero Head</title>
+<style>
+  /* Same look as the rest of the app (style.py): cream panels, dark-red outlined buttons that
+     turn solid red when selected. Only the area behind Cicero's head stays dark, as a frame.
+     Last modified: 2026-10-21 (plain outline buttons, no shadow; "Speak" replay button removed:
+     replay is the Play button under each reply in the conversation) */
+  :root { --red: #8a1c1c; --cream: #fbf7f0; --beige: #efe4d2; --text: #2a1a10; --muted: #6e5a45; --line: #b9a68c; }
+  html, body { margin: 0; height: 100%; background: #2a2622; color: var(--text); overflow: hidden;
+               font: 14px "Source Sans Pro", "Source Sans 3", system-ui, sans-serif; accent-color: var(--red); }
+  #view { position: absolute; inset: 0; }
+  body.tune #view { right: 580px; bottom: 138px; }
+  #status { position: absolute; left: 12px; top: 10px; color: var(--beige); }
+
+  button { font: inherit; font-weight: 600; color: var(--red); background: var(--cream);
+           border: 2px solid var(--red); border-radius: 10px; padding: 5px 12px; cursor: pointer;
+           transition: background 150ms ease; }
+  button:hover { background: color-mix(in srgb, var(--red) 10%, var(--cream)); }
+  button:active { background: color-mix(in srgb, var(--red) 20%, var(--cream)); }
+  select { font: inherit; color: var(--text); background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 8px; }
+
+  /* ---- tuning UI (only shown with tune=True) ---- */
+  .tuneonly { display: none; }
+  body.tune .tuneonly { display: block; }
+  #caption { position: absolute; left: 14px; top: 10px; pointer-events: none; }
+  #capLetter { font-size: 44px; font-weight: 700; color: var(--cream); line-height: 1; }
+  #capSounds { font-size: 16px; color: var(--cream); margin-top: 4px; }
+  #capHold { font-size: 12px; color: var(--beige); margin-top: 2px; }
+  #bottom { position: absolute; left: 0; right: 580px; bottom: 0; height: 138px; padding: 10px 14px; box-sizing: border-box;
+            background: var(--beige); border-top: 1px solid var(--line); }
+  #tl { position: relative; height: 34px; border-radius: 6px; overflow: hidden; background: #fff; border: 1px solid var(--line); cursor: pointer; }
+  .seg { position: absolute; top: 0; bottom: 0; border-right: 1px solid #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; color: #fff; }
+  .seg.sel { outline: 2px solid var(--text); outline-offset: -2px; }
+  #ph { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); }
+  #transport { display: flex; gap: 8px; align-items: center; margin-top: 10px; height: 32px; }
+  /* every control in the two rows: the same height, so none reaches past the bottom bar
+     (bar 138 px = 10 padding + 34 strip + 10 gap + 32 Play row + 10 gap + 32 Speak row + 10 padding) */
+  #transport button, #transport select, #speakRow button, #speakRow label.btn
+    { height: 32px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; line-height: 1; }
+  #transport label { display: flex; align-items: center; gap: 4px; height: 32px; }
+  #transport > * { white-space: nowrap; flex: none; }          /* controls never wrap */
+  #transport .hint { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* the hint shortens */
+  #speakRow { display: flex; gap: 8px; align-items: center; margin-top: 10px; height: 32px; }
+  #speakRow b { font-size: 13px; }
+  #speakRow button.on { background: var(--red); color: #fff; }
+  #speakRow select { height: 32px; max-width: 420px; font: inherit; color: var(--text); background: #fff;
+                    border: 2px solid var(--line); border-radius: 10px; padding: 0 8px; }
+  #speakRow select.on { border-color: var(--red); }
+  #speakRow label.btn { display: inline-flex; align-items: center; font-weight: 600; color: var(--red); background: var(--cream);
+                        border: 2px solid var(--red); border-radius: 10px; padding: 0 12px; cursor: pointer; }
+  #speakRow label.btn.on { background: var(--red); color: #fff; }
+  #transport .hint { color: var(--muted); font-size: 12px; }
+  /* The panel: Save / Restore Default Settings and the tabs stay fixed at the top; only the tab's content scrolls */
+  #panel { position: absolute; top: 0; right: 0; bottom: 0; width: 580px; box-sizing: border-box;
+           background: var(--beige); border-left: 1px solid var(--line); flex-direction: column; }
+  body.tune #panel.tuneonly { display: flex; }
+  #panelTop { padding: 10px 14px 0; border-bottom: 2px solid var(--red); }
+  #tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 8px; }   /* five to a row */
+  .demoBox { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; }
+  .demoHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+  .demoHead a { color: var(--red); font-weight: 600; word-break: break-all; }
+  .demoChars { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-size: 13px; }
+  .demoChars label { cursor: pointer; } .demoChars .lang { color: var(--muted); font-size: 11.5px; }
+  #demoAddRow { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+  #demoWord { flex: 1; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+  #tabs button { border-radius: 10px 10px 0 0; border-bottom: none; padding: 6px 3px; white-space: nowrap; font-size: 13px; }
+  #bodyModes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #bodyModes button { padding: 8px 6px; }
+  #bodyModes button.on { background: var(--red); color: #fff; }
+  #tabs button.on { background: var(--red); color: #fff; }
+  #tabBody { flex: 1; overflow-y: auto; padding: 10px 14px; }
+  #panel h3 { margin: 4px 0 8px; font-size: 14px; color: var(--text); font-weight: 600; }
+  #shapes, #emoButtons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #shapes button { padding: 5px 4px; text-align: left; border-left-width: 6px; color: var(--text); font-weight: 400; }
+  #shapes button b { font-size: 15px; margin-right: 4px; color: var(--red); }
+  #shapes button.sel, #emoButtons button.sel { background: var(--red); color: #fff; }
+  #shapes button.sel b { color: #fff; }
+  #emoButtons button { padding: 5px 4px; color: var(--text); font-weight: 400; }
+  #emoButtons button.held { outline: 2px solid var(--text); outline-offset: 1px; }
+  #shapes button.live { outline: 2px solid var(--text); outline-offset: 1px; }
+  .row { display: grid; grid-template-columns: 130px 1fr 38px; gap: 6px; align-items: center; margin: 5px 0; font-size: 12.5px; }
+  .row input { width: 100%; }
+  .row span:last-child { text-align: right; color: var(--muted); }
+  #saveRow { display: flex; gap: 8px; align-items: center; }
+  #helpBtn.on, #helpBtn.on:hover { background: var(--red); color: #fff; }
+  .tabhelp { display: none; }
+  #saveMsg { color: var(--muted); font-size: 12px; margin-top: 4px; min-height: 1.2em; }
+  .help { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; margin-bottom: 10px; font-size: 12.5px; line-height: 1.4; }
+  .help summary { cursor: pointer; color: var(--red); font-weight: 600; }
+  .help ol { margin: 6px 0; padding-left: 18px; } .help li { margin: 3px 0; } .help p { margin: 6px 0 2px; color: var(--muted); }
+  .note { font-size: 12px; color: var(--muted); margin: 4px 0 8px; }
+  /* the voice list: scrolls inside the tab; the chosen voice solid red, his saved voice marked */
+  #voiceList { background: #fff; border: 2px solid var(--line); border-radius: 10px; overflow-y: auto;
+               max-height: calc(100vh - 230px); }
+  .vItem { padding: 6px 10px; cursor: pointer; border-bottom: 1px solid var(--beige); font-size: 13px; }
+  .vItem:hover { background: color-mix(in srgb, var(--red) 10%, #fff); }
+  .vItem.sel { background: var(--red); color: #fff; }
+  .vItem .saved { float: right; font-size: 11.5px; opacity: 0.8; }
+  #vowelModes { display: flex; gap: 6px; margin: 4px 0 10px; }
+  #vowelModes button.on { background: var(--red); color: #fff; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="status">Loading Cicero…</div>
+
+<!-- tuning UI -->
+<div id="caption" class="tuneonly"><div id="capLetter"></div><div id="capSounds"></div><div id="capHold"></div></div>
+<div id="bottom" class="tuneonly">
+  <div id="tl"><div id="ph"></div></div>
+  <div id="transport">
+    <button id="tPlay">▶ Play</button>
+    <select id="tSpeed"><option value="1">100% speed</option><option value="0.5">50% speed</option><option value="0.25">25% speed</option></select>
+    <button id="tPrev" title="previous mouth shape">◀</button>
+    <button id="tNext" title="next mouth shape">▶</button>
+    <label style="font-size:12.5px"><input type="checkbox" id="tLife" checked> Life motion</label>
+    <span class="hint">Click the strip or use ◀ ▶ to freeze on any moment</span>
+  </div>
+  <div id="speakRow">
+    <b>Speak:</b>
+    <select id="srcSentence" title="his 'Ask him' sentences, in his language and his saved voice"></select>
+    <label class="btn" id="srcUpload">Upload a wav…<input type="file" id="uploadFile" accept=".wav,audio/wav" hidden></label>
+  </div>
+</div>
+<div id="panel" class="tuneonly">
+  <div id="panelTop">
+    <div id="saveRow"><button id="saveBtn">Save settings</button><button id="resetBtn">Restore Default Settings</button><button id="matchBtn" style="display:none">Match Cicero values</button><button id="helpBtn">Help</button></div>
+    <div id="saveMsg"></div>
+    <div id="tabs"><button data-tab="mouth">Mouth</button><button data-tab="life">Speaking Style</button><button data-tab="emotions">Emotions</button><button data-tab="motion">Emotion Motion</button><button data-tab="hair">Hair</button><button data-tab="voice">Voice</button><button data-tab="listening">Listen</button><button data-tab="body">Body</button><button data-tab="light">Light</button><button data-tab="demos">Demos</button></div>
+  </div>
+  <div id="tabBody">
+    <div class="tab" id="tab_mouth">
+      <div class="help tabhelp">
+        <ol>
+          <li><b>Find</b> a bad mouth shape: press ▶ Play (try 50% speed) and watch the big letter top-left, or click the strip / use ◀ ▶ to freeze on a moment.</li>
+          <li><b>Fix</b> it: click that letter below. He holds the shape; move the sliders until it looks right.</li>
+          <li><b>Check</b>: press ▶ Play to see it in the sentence.</li>
+          <li><b>Save settings</b> (top) when happy. <b>Restore Default Settings</b> resets only the tab you are on; nothing is stored until you save.</li>
+        </ol>
+        <p>Each letter is a mouth position chosen by Rhubarb from the audio; its sliders say which CC5 face shapes make it, and how strongly. The mouth shapes are saved for this character only. <b>Match Cicero values</b> (top) copies Cicero's mouth shapes into this character; <b>Restore Default Settings</b> sets them back to the starting values. Nothing is stored until you save.</p>
+      </div>
+      <h3>Mouth shapes — click one to hold & edit it</h3>
+      <div id="shapes"></div>
+      <h3 id="editTitle" style="margin-top:14px"></h3>
+      <div id="sliders"></div>
+    </div>
+    <div class="tab" id="tab_life">
+      <div class="help tabhelp">
+        <ol>
+          <li>Tick <b>Life motion</b> under the strip and press ▶ Play.</li>
+          <li>Move the sliders: how lively his head is while he talks, how much he nods, how often he blinks, when and how far he looks around when nobody talks (stop the sentence and wait a few seconds to see it).</li>
+          <li><b>Emotion timing</b>: how long the full reaction lasts, how much stays while he talks, how slowly it fades.</li>
+          <li><b>Save settings</b> (top).</li>
+        </ol>
+        <p>His speaking style is saved for this character only. The emotion timing is shared by all characters.</p>
+      </div>
+      <h3 id="styleTitle">Speaking style</h3>
+      <div id="lifeSliders"></div>
+      <h3 style="margin-top:14px">Emotion timing (all characters)</h3>
+      <div id="emoTiming"></div>
+    </div>
+    <div class="tab" id="tab_motion">
+      <div class="note" style="font-size:13px">Choose an emotion and move the sliders to set how it changes his head movement; he holds the emotion while you adjust it (shared by all characters).</div>
+      <select id="motionEmo" style="margin:4px 0 8px"></select>
+      <div id="emoMotion"></div>
+    </div>
+    <div class="tab" id="tab_emotions">
+      <div class="help tabhelp">
+        <ol>
+          <li><b>Click an emotion</b>: he holds it on his face. Click it again to let go.</li>
+          <li><b>Move the sliders</b> until the face looks right.</li>
+          <li><b>▶ Play reaction</b>: he reacts, then says the sentence, and the mood fades slowly afterwards, as in a conversation.</li>
+          <li><b>Save settings</b> (top).</li>
+        </ol>
+        <p>In a conversation the AI picks the emotion and its strength for each reply. The emotion faces are saved for this character only; <b>Match Cicero values</b> (top) copies Cicero's. How an emotion moves the head is shared by all characters. How an emotion moves his head is in the Emotion Motion tab; the emotion timing is in the Speaking Style tab.</p>
+      </div>
+      <h3>Emotion — click one to hold it</h3>
+      <div id="emoButtons"></div>
+      <div id="emoStrength"></div>
+      <div style="margin:6px 0 4px"><button id="emoPlay">▶ Play reaction</button></div>
+      <h3 id="emoTitle" style="margin-top:14px"></h3>
+      <div id="emoSliders"></div>
+      <div id="emoReport" class="note"></div>
+    </div>
+    <div class="tab" id="tab_hair">
+      <div class="help tabhelp">
+        <ol>
+          <li><b>Cutoff</b>: raise it to remove the faint haze around the hair; the strands stay.</li>
+          <li><b>Density</b>: raise it to make thin, see-through strands more solid (applied when you let go of the slider).</li>
+          <li><b>Brightness</b>: darker or lighter hair.</li>
+          <li><b>Save settings</b> (top).</li>
+        </ol>
+        <p>Only for .fbx heads; shared by all characters.</p>
+      </div>
+      <h3>Hair (.fbx heads only: hair and eyelashes)</h3>
+      <div id="loadReport" class="note"></div>
+      <div id="hairSliders"></div>
+    </div>
+    <div class="tab" id="tab_voice">
+      <div class="help tabhelp">
+        <ol>
+          <li><b>Click a voice</b> in the list: his voice changes (nothing plays yet).</li>
+          <li>Press <b>▶ Play</b>, or choose a sentence in the <b>Speak</b> row under it, to hear him in that voice.</li>
+          <li><b>Save settings</b> (top): from then on he speaks with this voice in conversations.</li>
+        </ol>
+        <p>Saved in personas.json, as his default_voice.</p>
+      </div>
+      <h3 id="voiceTitle">Voice</h3>
+      <div id="voiceMsg" class="note"></div>
+      <div id="voiceList"></div>
+    </div>
+    <div class="tab" id="tab_listening">
+      <div class="help tabhelp">
+        <ol>
+          <li>Set how the record button listens, and how your speech is judged.</li>
+          <li><b>Test</b>: under the tuner (scroll down) there is a record button. Speak in his language; you see everything the recognizer heard, and whether he would understand you. The test uses the settings as they are now, saved or not.</li>
+          <li><b>Save settings</b> (top).</li>
+        </ol>
+        <p>The listening settings are the same for all characters.</p>
+      </div>
+      <h3>Vowel-length feedback</h3>
+      <div id="vowelModes"></div>
+      <div class="note">The recognizer hears vowel length poorly. "Only when clearly heard" comments only when a vowel was clearly held long where it should be short; "All hints" also points out long vowels not heard as long (often a false alarm).</div>
+      <h3 style="margin-top:12px">Recording and judging</h3>
+      <div id="listenSliders"></div>
+    </div>
+    <div class="tab" id="tab_body">
+      <div class="help tabhelp">
+        <ol>
+          <li><b>Click a button</b> to choose who moves his body and head. Press ▶ Play to watch him talk with it.</li>
+          <li><b>No animation</b>: body and head stand still. <b>Head animation only</b>: as before (our head motion and breathing).
+              <b>Idle overrides head</b>: the idle moves body, neck and head. <b>Combined</b>: the idle moves his body, our head motion rides on top.</li>
+          <li>In every choice his face, eyes and jaw stay ours, so lipsync, blinking and emotions keep working.</li>
+        </ol>
+        <p><b>Arm twist</b>: CC5 has extra "twist" bones along each upper arm and forearm that carry the
+           sleeves and the skin. When the switch is on, they share the arm's roll, as CC5 does: near the shoulder
+           (or elbow) they turn little, further along more, so cloth twists along the arm instead of bunching at
+           the joint. Upper arm / forearm spread: 0 = no sharing (as with the switch off), 1 = the most. The
+           animation is converted again when you release a slider.</p>
+        <p>The idle is the first animation in animation_library.fbx (in cicero_head/frontend, next to the heads) for CC5 characters, and the first in animation_library_mixamo.fbx (same folder, Mixamo animations as downloaded) for characters with a Mixamo-compatible skeleton, played on their own bones without conversion. This is a test: the choice is not saved.</p>
+      </div>
+      <h3>Body animation (test, not saved)</h3>
+      <div id="bodyModes"></div>
+      <h3 style="margin-top:12px">Arm twist (saved)</h3>
+      <div id="twistBox"></div>
+      <div id="bodyReport" class="note" style="margin-top:8px"></div>
+    </div>
+    <div class="tab" id="tab_light">
+      <div class="help tabhelp">
+        <ol>
+          <li><b>Brightness</b>: all the lights on the character together. 1 = as before; above 1 brighter, below 1 darker.</li>
+          <li><b>Save settings</b> (top).</li>
+        </ol>
+        <p><b>CC5-style materials</b>: the .fbx file arrives with old-style surfaces ("Phong") that draw CC5 skin too dark and grey. With the switch on, every surface is redrawn the way CC5 draws it (physically based): same colour image, same bump detail, same transparency, a medium-matte finish and no metal. The lights stay the same. Switch it off to compare.</p>
+        <p>Shared by all characters.</p>
+      </div>
+      <h3>Light</h3>
+      <div id="lightSliders"></div>
+    </div>
+    <div class="tab" id="tab_demos">
+      <div class="help tabhelp">
+        <ol>
+          <li><b>Plain link</b>: tick the characters the plain address shows.</li>
+          <li><b>Demo lists</b>: type one word (letters, digits, - or _) and press <b>Add demo list</b>; tick its characters. Its link is the address with ?word at the end. A word that is a language (latin, spanish, nahuatl, maori) starts with that language's characters ticked.</li>
+          <li><b>Save settings</b> (top).</li>
+        </ol>
+        <p>A link with a word that is not a demo list shows a short note and the plain link's characters. This page always lists every character. Restore Default Settings sets the plain link back to everyone except the Māori speakers; the demo lists stay.</p>
+      </div>
+      <h3>Plain link</h3>
+      <div class="demoBox"><div class="demoHead"><a id="demoPlainLink" target="_blank"></a></div><div class="demoChars" id="demoPlain"></div></div>
+      <h3 style="margin-top:12px">Demo lists</h3>
+      <div id="demoLists"></div>
+      <div id="demoAddRow"><input id="demoWord" placeholder="one word, e.g. latin"><button id="demoAdd">Add demo list</button></div>
+      <div id="demoMsg" class="note"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- Streamlit component protocol (no npm needed) ----------
+const send = (type, data = {}) => window.parent.postMessage({ isStreamlitMessage: true, type, ...data }, '*');
+// height "window": the tuner fills the browser window from where it starts down to the bottom edge
+// (reserve: pixels left free below it, for the page's own controls under the tuner)
+let fillHooked = false, fillReserve = 0;
+function fillWindow() {
+  try {
+    const top = window.frameElement.getBoundingClientRect().top + window.parent.scrollY;
+    send('streamlit:setFrameHeight', { height: Math.max(500, Math.floor(window.parent.innerHeight - top - 8 - fillReserve)) });
+    if (!fillHooked) { window.parent.addEventListener('resize', fillWindow); fillHooked = true; }
+  } catch (e) {
+    console.warn('Cicero head: cannot read the window size; using 740 px'); send('streamlit:setFrameHeight', { height: 740 });
+  }
+}
+function sizeFrame(a) {         // the frame's height, from Python's arguments
+  if (a.height === 'window') { fillReserve = +a.reserve || 0; fillWindow(); } else send('streamlit:setFrameHeight', { height: a.height || 480 });
+}
+let pending = null;            // latest render args that arrived
+let ready = false;             // true once the model has loaded
+let gotFirstArgs;              // the first arguments say which model to load
+const firstArgs = new Promise(resolve => { gotFirstArgs = resolve; });
+window.addEventListener('message', e => {
+  if (e.data && e.data.type === 'streamlit:render') {
+    const a = e.data.args;
+    // debug (for finding the lost first sentence; to be removed): every update the head receives
+    console.log(`Cicero head: [${new Date().toTimeString().slice(0, 8)}] update: `
+                + (a.parts && a.parts.length ? `reply ${a.nonce}: sentence ${a.first + 1}`
+                     + (a.parts.length > 1 ? `-${a.first + a.parts.length}` : '') + (a.more ? ' (more coming)' : ' (last)')
+                     + ', sound ' + a.parts.map(p => Math.round((p.audio.length - p.audio.indexOf(',') - 1) * 3 / 4).toLocaleString('en') + ' bytes').join(' + ')
+                   : a.parts ? `reply ${a.nonce}: no new sentences (first ${a.first + 1})` : 'no reply')
+                + ` · mood ${a.mood ? a.mood.name + ' ' + a.mood.id : 'none'}`
+                + (ready ? '' : ' (head still loading: kept until it is ready)'));
+    if (!ready && pending && pending.parts && pending.parts.length && pending.nonce === a.nonce && a.first > pending.first)
+      console.error(`Cicero head: while loading, sentence ${pending.first + 1} of reply ${pending.nonce} was replaced by newer arguments before it was used`);
+    pending = a; gotFirstArgs(pending);
+    if (ready) applyArgs();
+    else {                                             // while loading: the frame and its layout are set, so the
+      sizeFrame(pending);                              // face box has its final size and its progress shows
+      if (pending.tune) document.body.classList.add('tune');
+    }
+  }
+});
+send('streamlit:componentReady', { apiVersion: 1 });
+
+// ---------- Mouth shapes ----------
+// The 9 Rhubarb mouth shapes. Their settings (which CC5 morphs, how strong, jaw angle)
+// come from Python (mouth_shapes.json); these are only the fallback.
+const INFO = {
+  X: ['rest', '#8a8178'], A: ['M  B  P', '#7a4b8c'], B: ['K S T…', '#4c7a9e'],
+  C: ['E  short A', '#3f9c7a'], D: ['AA (wide)', '#2f7d43'], E: ['O', '#c18a2a'],
+  F: ['U  W', '#c0632f'], G: ['F  V', '#a8432b'], H: ['L', '#5d6b7a'],
+};
+const ORDER = ['X', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+let SHAPES = {
+  X: { jaw: 0,  morphs: {} },
+  A: { jaw: 0,  morphs: { V_Explosive: 1.0 } },
+  B: { jaw: 3,  morphs: { V_Affricate: 0.5, V_Wide: 0.2 } },
+  C: { jaw: 7,  morphs: { V_Open: 0.4, V_Wide: 0.3 } },
+  D: { jaw: 12, morphs: { V_Open: 0.8 } },
+  E: { jaw: 7,  morphs: { V_Tight_O: 0.5, V_Open: 0.3 } },
+  F: { jaw: 3,  morphs: { V_Tight_O: 1.0 } },
+  G: { jaw: 2,  morphs: { V_Dental_Lip: 1.0 } },
+  H: { jaw: 7,  morphs: { V_Open: 0.4, V_Tongue_up: 1.0 } },
+};
+const MOUTH_START = structuredClone(SHAPES);       // "Restore Default Settings" on the Mouth tab
+// Morph controls offered in the tuning panel. Some control several CC5 morphs at once.
+const CONTROLS = {
+  V_Open: ['V_Open'], V_Wide: ['V_Wide'], V_Tight: ['V_Tight'], V_Tight_O: ['V_Tight_O'],
+  Mouth_Funnel: ['Mouth_Funnel_UL', 'Mouth_Funnel_UR', 'Mouth_Funnel_DL', 'Mouth_Funnel_DR'],
+  V_Explosive: ['V_Explosive'], V_Dental_Lip: ['V_Dental_Lip'], V_Affricate: ['V_Affricate'],
+  V_Lip_Open: ['V_Lip_Open'], V_Tongue_up: ['V_Tongue_up'],
+};
+const NAMES = Object.keys(CONTROLS);
+const SMOOTH = 0.045;   // seconds; higher = softer mouth movement
+
+// ---------- Scene ----------
+const view = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+view.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2a2622);
+const camera = new THREE.PerspectiveCamera(22, 1, 0.01, 100);
+const hemi = new THREE.HemisphereLight(0xfff4e8, 0x3a3029, 1.6); scene.add(hemi);
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(1, 2, 3); scene.add(key);
+const fill = new THREE.DirectionalLight(0xffe0c8, 0.8); fill.position.set(-2, 1, 1); scene.add(fill);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+function resize() {
+  renderer.setSize(view.clientWidth, view.clientHeight);
+  camera.aspect = view.clientWidth / view.clientHeight; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(view);
+
+// ---------- Model ----------
+const targets = [];   // {mesh, slots: {control: [morph indices]}}
+let jaw = null, jawRest = null, jawCount = 0;
+const modelFile = (await firstArgs).model;       // the character's .glb or .fbx (checked in Python)
+const modelFiles = (await firstArgs).model_files || [];   // .fbx: it and its texture folder, with size and date
+const isFbx = modelFile.toLowerCase().endsWith('.fbx');
+let textureReport = '';                   // .fbx: textures found / inside the file / missing (set by loadFbx)
+const SKEL = (await firstArgs).skeleton;          // {type: cc5 / mixamo / unknown} from Python (cicero_head.skeleton)
+const CC5 = SKEL.type === 'cc5';                  // only a CC5 character has the face shapes, jaw and twist bones used here
+const SKEL_NOTE = (await firstArgs).skeleton_note || '';   // Python's plain sentence for a character not made in CC5
+const model = isFbx ? await loadFbx(modelFile)                     // .glb: exactly as in v4/v5
+                    : (await new GLTFLoader().loadAsync('./' + modelFile)).scene;
+
+// An .fbx head: progress, failure and the result are shown in the status line, never hidden.
+// Its textures load from the paths stored in the .fbx, relative to it (keep CC5's folder as exported).
+// The .fbx and its texture images come from the browser's own storage when it holds them in the same
+// version (size and date, from the server); otherwise they are downloaded and stored for next time.
+async function loadFbx(file) {
+  const status = document.getElementById('status');
+  const fail = msg => { status.textContent = `Failed to load ${file}: ${msg}`; status.style.color = '#e05a4a';
+                        throw new Error(msg); };
+  status.textContent = `Loading ${file}…`;
+  let group;
+  try {
+    const t0 = performance.now();
+    const got = await getHeadFiles(modelFiles, (done, total) =>
+      status.textContent = `Loading ${file}… ${(done / 1e6).toFixed(0)} of ${(total / 1e6).toFixed(0)} MB`);
+    const urls = new Map();                         // texture file name -> its image, already here
+    for (const f of got.files.slice(1)) urls.set(baseName(f.path), URL.createObjectURL(new Blob([f.buf])));
+    const manager = new THREE.LoadingManager();
+    // Every texture the model asks for: from its texture folder (urls), inside the .fbx itself (blob:/data:
+    // addresses made by the loader), or missing. A missing one is drawn without its texture.
+    const found = new Set(), missing = new Set();
+    let inside = 0;
+    manager.setURLModifier(url => {
+      if (/^(blob|data):/.test(url)) { inside++; return url; }
+      const name = baseName(url), u = urls.get(name);
+      (u ? found : missing).add(name);
+      return u || url;
+    });
+    manager.onLoad = () => { for (const u of urls.values()) URL.revokeObjectURL(u); };
+    group = new FBXLoader(manager).parse(got.files[0].buf, './');
+    const folder = file.replace(/\.fbx$/i, '.fbm');
+    textureReport = `textures: ${found.size} from ${folder}, ${inside} inside the .fbx`
+                  + (missing.size ? `, ${missing.size} MISSING (${[...missing].join(', ')})` : ', none missing');
+    (missing.size ? console.error : console.log)(`Cicero head: ${file} ${textureReport}`
+      + (missing.size ? ` — they are drawn without these textures; put them in ${folder} next to ${file}, or export with the textures embedded` : ''));
+    console.log(`Cicero head: ${file} and ${got.files.length - 1} texture files, ${(got.bytes / 1e6).toFixed(0)} MB: `
+                + `${got.stored} from browser storage, ${got.downloaded} downloaded`
+                + (got.storage ? '' : ' (browser storage not available here: ' + got.why + ')')
+                + `, ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+  } catch (e) { fail(e.message || String(e)); }
+  status.textContent = `Reading ${file}…`;
+  const unit = group.userData.unitScaleFactor;            // FBX: one file unit = this many centimeters
+  if (!unit) fail('the file does not say its unit (unitScaleFactor)');
+  group.scale.setScalar(unit / 100);                       // the page works in meters, as the .glb heads do
+
+  return group;
+}
+// ---------- Head files in the browser's storage (Cache Storage) ----------
+// Each file is stored under its address plus its version (size and date on the server), so a new
+// export gets a new name: it is downloaded, and the older stored copy of that file is removed.
+// The storage belongs to this website in this browser on this computer; the browser may clear it
+// (low disk, or the visitor clearing site data), and then the files are simply downloaded again.
+function baseName(url) { return decodeURIComponent(url.split(/[\\/]/).pop().split('?')[0]).toLowerCase(); }
+async function getHeadFiles(files, progress) {
+  if (!files.length) throw new Error('the server sent no file list for the head');
+  let store = null, why = '';
+  try { store = await caches.open('cicero-heads'); }
+  catch (e) { why = window.isSecureContext ? String(e) : 'the page is not opened over https or localhost'; }
+  const old = store ? await store.keys() : [];
+  const total = files.reduce((a, f) => a + f.size, 0);
+  let done = 0, stored = 0, downloaded = 0;
+  const out = await Promise.all(files.map(async f => {
+    const url = new URL('./' + f.path.split('/').map(encodeURIComponent).join('/'), location.href).href;
+    const key = url + '?v=' + f.ver;
+    if (store) {
+      const hit = await store.match(key);
+      if (hit) { const buf = await hit.arrayBuffer(); done += f.size; stored++; progress(done, total); return { path: f.path, buf }; }
+    }
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`${f.path}: the server answered ${resp.status}`);
+    const reader = resp.body.getReader(), chunks = [];
+    for (;;) {
+      const { done: end, value } = await reader.read();
+      if (end) break;
+      chunks.push(value); done += value.length; progress(done, total);
+    }
+    const buf = await new Blob(chunks).arrayBuffer();
+    downloaded++;
+    if (store) {
+      for (const r of old) if (r.url.startsWith(url + '?v=') && r.url !== key) await store.delete(r);   // older version
+      await store.put(key, new Response(buf));
+    }
+    return { path: f.path, buf };
+  }));
+  return { files: out, bytes: total, stored, downloaded, storage: !!store, why };
+}
+
+scene.add(model);
+model.traverse(o => {
+  if (o.isMesh) o.frustumCulled = false;
+  if (CC5 && o.isMesh && o.morphTargetDictionary) {
+    const slots = {};
+    for (const c of NAMES) {
+      const idx = CONTROLS[c].map(n => o.morphTargetDictionary[n]).filter(i => i !== undefined);
+      if (idx.length) slots[c] = idx;
+    }
+    if (Object.keys(slots).length) targets.push({ mesh: o, slots });
+  }
+  // The jaw: the outermost bone named CC_Base_JawRoot (found first, as traverse goes from the top down).
+  // Some exports have a second one inside it; turning the outer one moves both, the chin and the teeth.
+  if (CC5 && o.name === 'CC_Base_JawRoot') { jawCount++; if (!jaw) { jaw = o; jawRest = o.quaternion.clone(); } }
+});
+model.updateMatrixWorld(true);
+// ---------- Materials: CC5-style or as the loader makes them (.fbx heads; Light tab switch) ----------
+// three.js's FBXLoader gives every material of an .fbx an old-style "Phong" surface. CC5's own
+// materials are physically based (its .json says "Pbr"), and Phong drew CC5 skin too dark and grey.
+// So each material gets a physically based copy (three.js MeshStandardMaterial) with the same colour
+// image, bump detail (normal map), transparency image and see-through settings, a medium-matte surface
+// (roughness 0.6) and no metal. The Light tab's switch (LIGHT.pbr) picks which of the two each mesh
+// uses; the lights are the same either way. Both sets are kept, so the switch works at once.
+const MAT_SETS = [];                              // [mesh, the loader's material(s), physically based copies]
+if (isFbx) model.traverse(o => {
+  if (!o.isMesh) return;
+  const copy = m => {
+    const n = new THREE.MeshStandardMaterial({ name: m.name, color: m.color.clone(), map: m.map, normalMap: m.normalMap,
+      alphaMap: m.alphaMap, transparent: m.transparent, opacity: m.opacity, side: m.side, alphaTest: m.alphaTest,
+      depthWrite: m.depthWrite, roughness: 0.6, metalness: 0 });
+    if (m.normalMap) n.normalScale.copy(m.normalScale);
+    return n;
+  };
+  MAT_SETS.push([o, o.material, Array.isArray(o.material) ? o.material.map(copy) : copy(o.material)]);
+});
+function applyMaterials() { for (const [o, loader, pbr] of MAT_SETS) o.material = LIGHT.pbr ? pbr : loader; }
+// ---------- Hair (.fbx heads only; .glb heads are never touched) ----------
+// CC5 hair and eyelashes come with a transparency image ("alpha map"): white where the strands are,
+// black in the gaps between them. three.js's FBXLoader draws these materials see-through (blended),
+// which made the hair look too transparent. The Hair sliders in the tuner adjust them live; the values
+// are saved with the mouth shapes as "_hair" and used for every .fbx head (all share the CC5 setup).
+//   cutoff      0 = as the loader draws it. Points of the transparency image below this value are
+//               not drawn at all; points above it are drawn see-through as before. Raising it removes
+//               the faint haze and keeps the strands. (three.js: material.alphaTest)
+//   density     1 = as in the file. Above 1, the transparency image is strengthened: grey (partly
+//               see-through) strand areas become more solid, black gaps stay empty. Done by
+//               recalculating the image once each time the slider is released: a = 1 - (1 - a)^density
+//   brightness  1 = as in the file. Multiplies the hair color: below 1 darker, above 1 lighter.
+//               (three.js: material.color; it can only lighten what the color image contains)
+let HAIR = { cutoff: 0, density: 1, brightness: 1 };
+const HAIR_START = { ...HAIR };                    // "Restore Default Settings" on the Hair tab
+const hairMats = [];                              // materials with a transparency image (.fbx heads only)
+for (const [, loader, pbr] of MAT_SETS)          // both material sets, so the Hair sliders work with either
+  for (const m of [].concat(loader, pbr))         // a mesh can have one material or a list of them
+    if (m.alphaMap && !hairMats.includes(m)) { m.userData.alpha0 = m.alphaMap; hairMats.push(m); }
+function applyHairCutBright() {                   // cheap: runs live while a slider moves
+  for (const m of hairMats) { m.alphaTest = HAIR.cutoff; m.color.setScalar(HAIR.brightness); m.needsUpdate = true; }
+}
+function applyHairDensity(m, tries = 0) {         // recalculates the transparency image (when released)
+  const orig = m.userData.alpha0, img = orig.image;
+  if (!img || img.complete === false) {           // the image file has not finished loading yet
+    if (tries < 100) { setTimeout(() => applyHairDensity(m, tries + 1), 300); return; }
+    const status = document.getElementById('status');
+    status.textContent = `Hair: the transparency image of ${m.name} did not load`; status.style.color = '#e05a4a';
+    return;
+  }
+  if (m.alphaMap !== orig) m.alphaMap.dispose(); // drop the previous recalculated image
+  if (HAIR.density === 1) { m.alphaMap = orig; m.needsUpdate = true; return; }
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height), px = d.data, e = HAIR.density;
+  for (let i = 0; i < px.length; i += 4) {        // three.js reads the alpha map's green channel
+    const v = 255 * (1 - Math.pow(1 - px[i + 1] / 255, e));
+    px[i] = px[i + 1] = px[i + 2] = v;
+  }
+  g.putImageData(d, 0, 0);
+  const t = orig.clone(); t.image = c; t.needsUpdate = true;   // same settings as the original image
+  m.alphaMap = t; m.needsUpdate = true;
+}
+function applyHair() { applyHairCutBright(); for (const m of hairMats) applyHairDensity(m); }
+
+// ---------- Light (Light tab; saved with the mouth shapes as "_light", shared by all characters) ----------
+//   brightness  1 = as before. Multiplies the three lights (sky/ground, key and fill) together.
+//   pbr         true = CC5-style (physically based) materials, false = as the .fbx loader makes them
+const LIGHT_BASE = [[hemi, hemi.intensity], [key, key.intensity], [fill, fill.intensity]];
+let LIGHT = { brightness: 1, pbr: true };
+const LIGHT_START = { ...LIGHT };                  // "Restore Default Settings" on the Light tab
+function applyLight() { for (const [l, i0] of LIGHT_BASE) l.intensity = i0 * LIGHT.brightness; applyMaterials(); }
+applyLight();
+
+
+// ---------- Mustache: a separate object that follows the upper lip ----------
+// A mustache made as its own object (any object whose name contains "mustache" or "moustache") is
+// parented to the head and turns with it, but the face shapes do not move it. At load it is tied to
+// the one vertex of the head mesh (CC_Base_Body) nearest the mustache's bottom centre: on the upper lip.
+// Each frame the mustache moves exactly as far as the face shapes alone have moved that vertex:
+//   move = vertex with face shapes − vertex without face shapes, both in the head's current pose.
+// Computed fresh every frame from the rest shape, so nothing builds up; head turns are not counted,
+// because the parenting already carries the mustache with the head.
+// The move is made with three shapes of the mustache's own (one per direction, added at load), so it
+// works whether the mustache is skinned to the head bone or simply parented to it.
+const _sv = new THREE.Vector3(), _s0 = new THREE.Vector3(), _sd = new THREE.Vector3(), _sA = new THREE.Matrix3();
+const _sc = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+let stache = null, stacheReport = '', stacheError = '';
+function poseWorld(mesh, i, p, out) {        // point p of vertex i's skinning, in the current pose, in the scene
+  out.copy(p);
+  if (mesh.isSkinnedMesh) mesh.applyBoneTransform(i, out);
+  return mesh.localToWorld(out);
+}
+function restWorld(mesh, i, out) {           // vertex i without face shapes, in the current pose
+  return poseWorld(mesh, i, _s0.fromBufferAttribute(mesh.geometry.attributes.position, i), out);
+}
+if (!CC5) stacheReport = 'mustache: not used (not a CC5 character)';
+else {
+  // the mustache's meshes: named mustache/moustache themselves, else inside an object so named, else
+  // skinned to a bone so named (how CC5 exports an accessory: an unnamed mesh on a bone of its name)
+  const isStache = o => /mo?ustache/i.test(o.name);
+  let meshes = [];
+  model.traverse(o => { if (o.isMesh && isStache(o)) meshes.push(o); });
+  if (!meshes.length) model.traverse(o => {
+    if (o.isMesh) for (let a = o.parent; a; a = a.parent) if (isStache(a)) { meshes.push(o); break; }
+  });
+  const hangsOn = (m, bi) => {                   // does any point of mesh m actually hang on bone number bi?
+    const si = m.geometry.attributes.skinIndex, sw = m.geometry.attributes.skinWeight;
+    const get = ['getX', 'getY', 'getZ', 'getW'];
+    for (let i = 0; i < si.count; i++) for (const f of get)
+      if (si[f](i) === bi && sw[f](i) > 0) return true;
+    return false;
+  };
+  if (!meshes.length) model.traverse(o => {
+    if (!o.isSkinnedMesh || o.name.startsWith('CC_Base_')) return;
+    const bi = o.skeleton.bones.findIndex(isStache);
+    if (bi >= 0 && hangsOn(o, bi)) meshes.push(o);
+  });
+  const obj = meshes.length ? meshes[0] : null;
+  if (!obj) {
+    const others = [];
+    model.traverse(o => { if (o.isMesh && !o.name.startsWith('CC_Base_') && !others.includes(o.name)) others.push(o.name); });
+    stacheReport = 'mustache: none' + (others.length ? ` (other objects: ${others.join(', ')})` : '');
+  } else {
+    const body = model.getObjectByName('CC_Base_Body');
+    if (!body || !body.isMesh || !body.morphTargetInfluences) stacheError = `Mustache ${obj.name}: no head mesh CC_Base_Body with face shapes`;
+    else if (typeof body.getVertexPosition !== 'function' || (body.isSkinnedMesh && typeof body.applyBoneTransform !== 'function'))
+      stacheError = `Mustache ${obj.name}: the page's three.js (vendor/three) is too old (needs r151 or newer)`;
+    else if (!meshes.length) stacheError = `Mustache ${obj.name}: contains no mesh`;
+    else if (meshes.some(m => m.geometry.morphAttributes.position && !m.geometry.morphTargetsRelative))
+      stacheError = `Mustache ${obj.name}: has face shapes of an unsupported kind (not relative)`;
+    if (stacheError) { stacheReport = stacheError; console.error('Cicero head: ' + stacheError); }
+    else {
+      // its bottom centre (in the scene, at rest)
+      const box = new THREE.Box3();
+      for (const m of meshes) for (let i = 0; i < m.geometry.attributes.position.count; i++) box.expandByPoint(restWorld(m, i, _sv));
+      const bc = new THREE.Vector3((box.min.x + box.max.x) / 2, box.min.y, (box.min.z + box.max.z) / 2);
+      // the head vertex nearest it
+      let vertex = 0, best = Infinity;
+      for (let i = 0; i < body.geometry.attributes.position.count; i++) {
+        const d = restWorld(body, i, _sv).distanceToSquared(bc);
+        if (d < best) { best = d; vertex = i; }
+      }
+      // three shapes of its own: the whole mustache moved by one unit along x, y or z (before skinning)
+      for (const m of meshes) {
+        const g = m.geometry, n = g.attributes.position.count;
+        g.morphAttributes.position = g.morphAttributes.position || [];
+        for (const [name, axis] of [['Follow_X', 0], ['Follow_Y', 1], ['Follow_Z', 2]]) {
+          const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a[i * 3 + axis] = 1;
+          const attr = new THREE.BufferAttribute(a, 3); attr.name = name; g.morphAttributes.position.push(attr);
+          if (g.morphAttributes.normal) g.morphAttributes.normal.push(new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+        }
+        g.morphTargetsRelative = true;
+        m.updateMorphTargets();
+        m.userData.follow = ['Follow_X', 'Follow_Y', 'Follow_Z'].map(k => m.morphTargetDictionary[k]);
+      }
+      stache = { body, vertex, meshes };
+      stacheReport = `mustache: ${meshes.map(m => m.name).join(', ')} follows head vertex ${vertex}`;
+    }
+  }
+}
+function moveMustache() {                     // every frame, after the face shapes and bones are set
+  if (!stache) return;
+  model.updateMatrixWorld(true);
+  const { body, vertex, meshes } = stache;
+  restWorld(body, vertex, _sd);                                    // without face shapes
+  body.getVertexPosition(vertex, _sv); body.localToWorld(_sv);     // with face shapes
+  _sd.subVectors(_sv, _sd);                                        // how far the face shapes moved it
+  for (const m of meshes) {
+    // how one unit of each of its own shapes moves it in the scene, in its current pose
+    const base = new THREE.Vector3().fromBufferAttribute(m.geometry.attributes.position, 0);
+    const o = poseWorld(m, 0, base, new THREE.Vector3());
+    for (let k = 0; k < 3; k++) {
+      const p = base.clone(); p.setComponent(k, p.getComponent(k) + 1);
+      poseWorld(m, 0, p, _sc[k]).sub(o);
+    }
+    _sA.set(_sc[0].x, _sc[1].x, _sc[2].x, _sc[0].y, _sc[1].y, _sc[2].y, _sc[0].z, _sc[1].z, _sc[2].z).invert();
+    const d = _sd.clone().applyMatrix3(_sA);
+    const f = m.userData.follow;
+    m.morphTargetInfluences[f[0]] = d.x; m.morphTargetInfluences[f[1]] = d.y; m.morphTargetInfluences[f[2]] = d.z;
+  }
+}
+
+// .fbx only: what was found, shown in the tuner panel (never over the character; .glb: nothing shown)
+let fbxReport = null;
+if (isFbx && !CC5) fbxReport = `${modelFile}: skeleton ${SKEL.type}. ${SKEL_NOTE} · ${textureReport}`
+                              + ` · hair materials: ${hairMats.length ? hairMats.map(m => m.name).join(', ') : 'none'}`;
+else if (isFbx) {
+  const missing = NAMES.filter(c => !targets.some(t => t.slots[c]));
+  fbxReport = `${modelFile}: mouth shapes ${NAMES.length - missing.length} of ${NAMES.length}`
+            + (missing.length ? ` (missing: ${missing.join(', ')})` : '') + ` · ${textureReport} · jaw bone ${jaw ? 'found' + (jawCount > 1 ? ` (${jawCount} bones named CC_Base_JawRoot, one inside the other: the outer one is turned)` : '') : 'MISSING'}`
+            + ` · hair materials: ${hairMats.length ? hairMats.map(m => m.name).join(', ') : 'none'}`
+            + ` · ${stacheReport}`;
+}
+// His bones, by skeleton: CC5 names, or Mixamo-compatible names with this model's own prefix (the same
+// rule as for animation files: whatever comes before "Hips"). Unknown skeleton: none.
+const MODEL_PREFIX = SKEL.type === 'mixamo' ? mixamoPrefix(model) : null;
+if (SKEL.type === 'mixamo' && MODEL_PREFIX === null) console.error(`Cicero head: ${modelFile}: Python found a Mixamo-compatible skeleton, but no bone here ends in "Hips"`);
+const BONE = CC5 ? { head: 'CC_Base_Head', neck: 'CC_Base_NeckTwist02', spine: 'CC_Base_Spine02', eyeL: 'CC_Base_L_Eye', eyeR: 'CC_Base_R_Eye' }
+           : MODEL_PREFIX !== null ? { head: MODEL_PREFIX + 'Head', neck: MODEL_PREFIX + 'Neck', spine: MODEL_PREFIX + 'Spine2',
+                                       eyeL: MODEL_PREFIX + 'LeftEye', eyeR: MODEL_PREFIX + 'RightEye' }
+           : {};
+const headBone = BONE.head ? model.getObjectByName(BONE.head) : null;
+// Where the camera looks: his head bone (a little above it), else eye height estimated from his bones'
+// extents (lowest to highest bone; the eyes are at about 93% of a person's height), else from the mesh's.
+const tall = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3()).y;
+const hp = new THREE.Vector3();
+let aimedAt;
+if (headBone) { headBone.getWorldPosition(hp); hp.y += tall * 0.015; aimedAt = `head bone ${headBone.name}`; }
+else {
+  const box = new THREE.Box3(), v = new THREE.Vector3();
+  model.traverse(o => { if (o.isBone) box.expandByPoint(o.getWorldPosition(v)); });
+  aimedAt = box.isEmpty() ? 'eye height estimated from the mesh' : 'eye height estimated from the bones';
+  if (box.isEmpty()) box.setFromObject(model);
+  hp.set((box.min.x + box.max.x) / 2, box.min.y + 0.93 * (box.max.y - box.min.y), (box.min.z + box.max.z) / 2);
+}
+console.log(`Cicero head: ${modelFile}: skeleton ${SKEL.type}` + (MODEL_PREFIX !== null ? ` (bone names start with "${MODEL_PREFIX}")` : '')
+            + `; camera aims at ${aimedAt}` + (SKEL_NOTE ? `. ${SKEL_NOTE}` : ''));
+controls.target.copy(hp);
+camera.position.set(hp.x, hp.y, hp.z + tall * 0.5);
+controls.update();
+
+// ---------- Life: blinks, eye glances, head drift, speech accents, breathing ----------
+// Nothing here loops: timings are random and the drift is a mix of unrelated slow waves.
+const R = (a, b) => a + Math.random() * (b - a);
+const deg = THREE.MathUtils.degToRad;
+// Extra morphs driven by life (not by the mouth recipes)
+const LIFE_MORPHS = { blink: ['Eye_Blink_L', 'Eye_Blink_R'],
+  brow: ['Brow_Raise_In_L', 'Brow_Raise_In_R', 'Brow_Raise_Outer_L', 'Brow_Raise_Outer_R'] };
+
+// ---------- Emotions: the face controls an emotion recipe can use ----------
+// Each control moves the left and right CC5 face shape together. "mouth" controls are reduced
+// while he talks (EMO.timing.mouth), so the mouth shapes for speech stay readable.
+const EMO_CONTROLS = {
+  Brow_Raise_Inner: { morphs: ['Brow_Raise_In_L', 'Brow_Raise_In_R'], mouth: false },
+  Brow_Raise_Outer: { morphs: ['Brow_Raise_Outer_L', 'Brow_Raise_Outer_R'], mouth: false },
+  Brow_Down:        { morphs: ['Brow_Down_L', 'Brow_Down_R'], mouth: false },
+  Eye_Widen:        { morphs: ['Eye_Widen_L', 'Eye_Widen_R'], mouth: false },
+  Eye_Squint:       { morphs: ['Eye_Squint_Inner_L', 'Eye_Squint_Inner_R'], mouth: false },
+  Cheek_Raise:      { morphs: ['Eye_Cheek_Raise_L', 'Eye_Cheek_Raise_R'], mouth: false },
+  Nose_Wrinkle:     { morphs: ['Nose_Wrinkle_L', 'Nose_Wrinkle_R'], mouth: false },
+  Smile:            { morphs: ['Mouth_Corner_Pull_L', 'Mouth_Corner_Pull_R'], mouth: true },
+  Corners_Up:       { morphs: ['Mouth_Corner_Up_L', 'Mouth_Corner_Up_R'], mouth: true },
+  Corners_Down:     { morphs: ['Mouth_Corner_Down_L', 'Mouth_Corner_Down_R'], mouth: true },
+  Dimple:           { morphs: ['Mouth_Dimple_L', 'Mouth_Dimple_R'], mouth: true },
+  Lips_Press:       { morphs: ['Mouth_Lips_Press_L', 'Mouth_Lips_Press_R'], mouth: true },
+  Upper_Lip_Raise:  { morphs: ['Mouth_UpperLip_Raise_L', 'Mouth_UpperLip_Raise_R'], mouth: true },   // shows upper teeth
+  Lower_Lip_Down:   { morphs: ['Mouth_LowerLip_Depress_L', 'Mouth_LowerLip_Depress_R'], mouth: true }, // shows lower teeth
+  Jaw_Clench:       { morphs: ['Jaw_Clench_L', 'Jaw_Clench_R'], mouth: true },
+};
+const EMO_NAMES = Object.keys(EMO_CONTROLS);
+// Jaw_Open (degrees) is also part of a recipe's face: it opens the jaw bone (the one the mouth shapes use),
+// added to the mouth shape's jaw; a mouth part, so reduced while he talks.
+// The moods the AI can choose (cicero_talk.MOODS); "neutral" has no expression
+const MOODS = ['pleased', 'amused', 'displeased', 'sad', 'surprised'];
+// Head motion with an emotion, added to his speaking style:
+//   head, nod, away: more (+, up to 10 × more) or less (-1 = none) of his usual movement,
+//   nodding, looking away; pitch: head lower (+) or chin up (-), degrees; tilt: head tilted, degrees
+const MOTION_ROWS = [['More / less movement', 'head', -1, 10, 0.05], ['More / less nodding', 'nod', -1, 10, 0.05],
+                     ['Head down (°) / chin up (−)', 'pitch', -45, 45, 0.5], ['Head tilt (°)', 'tilt', -40, 40, 0.5],
+                     ['Looks away more / less', 'away', -1, 5, 0.05]];
+// Starting recipes, used until the tuner saves its own (saved in mouth_shapes.json as "_emotions")
+const EMO_START = {
+  recipes: {
+    pleased:    { face: { Smile: 0.5, Corners_Up: 0.3, Cheek_Raise: 0.4, Brow_Raise_Outer: 0.15, Upper_Lip_Raise: 0.2, Jaw_Open: 3 },
+                  motion: { head: 0.3, nod: 0.3, pitch: -1.5, tilt: 0, away: 0 } },
+    amused:     { face: { Smile: 0.4, Corners_Up: 0.25, Cheek_Raise: 0.5, Eye_Squint: 0.3, Dimple: 0.3, Upper_Lip_Raise: 0.3, Jaw_Open: 4 },
+                  motion: { head: 0.2, nod: 0.2, pitch: -0.5, tilt: 4, away: 0.2 } },
+    displeased: { face: { Brow_Down: 0.6, Eye_Squint: 0.3, Nose_Wrinkle: 0.2, Lips_Press: 0.3, Corners_Down: 0.3, Jaw_Clench: 0.3 },
+                  motion: { head: 0.1, nod: 0.5, pitch: 1.5, tilt: 0, away: -0.3 } },
+    sad:        { face: { Brow_Raise_Inner: 0.6, Corners_Down: 0.5, Eye_Squint: 0.1 },
+                  motion: { head: -0.4, nod: -0.4, pitch: 4, tilt: 2, away: 0.6 } },
+    surprised:  { face: { Eye_Widen: 0.6, Brow_Raise_Inner: 0.4, Brow_Raise_Outer: 0.6 },
+                  motion: { head: 0.2, nod: 0, pitch: -2, tilt: 0, away: -0.3 } },
+  },
+  // hold: seconds of full reaction after he starts talking; sustain: share of the reaction kept
+  // while he talks (and when he stops); fade: seconds for it to fade after he stops;
+  // mouth: share of the mouth part of the expression while he talks
+  timing: { hold: 1.5, sustain: 0.6, fade: 8, mouth: 0.5 },
+};
+let EMO = structuredClone(EMO_START);
+
+// One writer for every face shape that is not a mouth shape: blinks and brow accents (life) plus
+// the emotions, added together, so neither overwrites the other.
+const FACE = { blink: LIFE_MORPHS.blink, brow: LIFE_MORPHS.brow };
+for (const c of EMO_NAMES) FACE['emo:' + c] = EMO_CONTROLS[c].morphs;
+const faceTargets = [];     // {mesh, slots: {key: [morph indices]}, all: [every index used]}
+model.traverse(o => {
+  if (!(CC5 && o.isMesh && o.morphTargetDictionary)) return;
+  const slots = {}, all = new Set();
+  for (const k in FACE) {
+    const idx = FACE[k].map(n => o.morphTargetDictionary[n]).filter(i => i !== undefined);
+    if (idx.length) { slots[k] = idx; idx.forEach(i => all.add(i)); }
+  }
+  if (all.size) faceTargets.push({ mesh: o, slots, all: [...all] });
+});
+const emoMissing = EMO_NAMES.filter(c => !faceTargets.some(t => t.slots['emo:' + c]));
+// Bones are turned in the head's own rest frame: x = nod (+ down), y = turn, z = tilt
+function rig(name) {
+  const o = model.getObjectByName(name); if (!o) return null;
+  const w = new THREE.Quaternion(); o.getWorldQuaternion(w);
+  const p = new THREE.Quaternion(); o.parent.getWorldQuaternion(p);
+  return { o, w, pInv: p.invert() };
+}
+const bones = {};                         // a bone the model does not have stays null: turn() skips it
+for (const k of ['head', 'neck', 'spine', 'eyeL', 'eyeR']) bones[k] = BONE[k] ? rig(BONE[k]) : null;
+const _e = new THREE.Euler(), _q = new THREE.Quaternion();
+function turn(b, x, y, z) {               // degrees
+  if (!b) return;
+  _q.setFromEuler(_e.set(deg(x), deg(y), deg(z), 'YXZ'));
+  b.o.quaternion.copy(b.pInv).multiply(_q).multiply(b.w);
+}
+
+// ---------- Body animation (Body tab; a test, not saved) ----------
+// Four choices of who moves his body and head:
+//   none      no animation: body and head stand still
+//   head      head animation only: our head motion and breathing (as before; the default)
+//   idle      the idle moves body, neck and head; our head motion and breathing are off
+//   combined  the idle moves his body; neck and head are ours, on top of it; our breathing is off
+// In every choice the face (face shapes), the eyes and the jaw stay ours: the idle's tracks for the
+// bones below the head and for face shapes are always left out, so lipsync and emotions are untouched.
+// The idle is the first animation in animation_library.fbx, loaded the first time it is needed.
+// Mixamo animations (the standard source) are converted to the CC5 skeleton while loading, see
+// fromMixamo(); animations already on the CC5 skeleton are used as they are.
+// A Mixamo-compatible character plays the first animation in animation_library_mixamo.fbx on his own
+// bones, as it is (no conversion; see forCharacter()); an unknown skeleton has no idle.
+const BODY_FILE = CC5 ? 'animation_library.fbx' : SKEL.type === 'mixamo' ? 'animation_library_mixamo.fbx' : null;
+const BODY_MODES = { none: 'No animation', head: 'Head animation only', idle: 'Idle overrides head', combined: 'Combined' };
+let bodyMode = 'head';
+const mixer = new THREE.AnimationMixer(model);
+let bodyLib = null, bodyLibError = '', bodyLoading = null, bodyAction = null;
+const restPose = [];                                    // every bone's rest pose, to stand still again
+model.traverse(o => { if (o.isBone) restPose.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]); });
+function standStill() {
+  for (const [o, p, q, sc] of restPose) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(sc); }
+}
+// bone names: the head and everything below it (face, eyes, jaw, tongue, teeth), and the upper neck
+const belowHead = new Set(), ourHead = new Set([BONE.neck, BONE.head].filter(Boolean));
+if (headBone) headBone.traverse(o => { if (o !== headBone) belowHead.add(o.name); });
+// Mixamo bone -> CC5 bone (left side; the right side is the same with Right / R)
+const MIXAMO_TO_CC = { Hips: 'CC_Base_Hip', Spine: 'CC_Base_Waist', Spine1: 'CC_Base_Spine01', Spine2: 'CC_Base_Spine02',
+                       Neck: 'CC_Base_NeckTwist01', Head: 'CC_Base_Head' };
+for (const [side, s] of [['Left', 'L'], ['Right', 'R']]) {
+  Object.assign(MIXAMO_TO_CC, {
+    [side + 'Shoulder']: `CC_Base_${s}_Clavicle`, [side + 'Arm']: `CC_Base_${s}_Upperarm`,
+    [side + 'ForeArm']: `CC_Base_${s}_Forearm`, [side + 'Hand']: `CC_Base_${s}_Hand`,
+    [side + 'UpLeg']: `CC_Base_${s}_Thigh`, [side + 'Leg']: `CC_Base_${s}_Calf`,
+    [side + 'Foot']: `CC_Base_${s}_Foot`, [side + 'ToeBase']: `CC_Base_${s}_ToeBase` });
+  for (const [m, c] of [['Thumb', 'Thumb'], ['Index', 'Index'], ['Middle', 'Mid'], ['Ring', 'Ring'], ['Pinky', 'Pinky']])
+    for (const i of [1, 2, 3]) MIXAMO_TO_CC[`${side}Hand${m}${i}`] = `CC_Base_${s}_${c}${i}`;
+}
+// The next bone along each limb (to find which way a bone points at rest)
+const MIXAMO_NEXT = { Spine: 'Spine1', Spine1: 'Spine2', Spine2: 'Neck', Neck: 'Head' };
+for (const side of ['Left', 'Right']) {
+  Object.assign(MIXAMO_NEXT, { [side + 'Shoulder']: side + 'Arm', [side + 'Arm']: side + 'ForeArm',
+    [side + 'ForeArm']: side + 'Hand', [side + 'Hand']: side + 'HandMiddle1',
+    [side + 'UpLeg']: side + 'Leg', [side + 'Leg']: side + 'Foot', [side + 'Foot']: side + 'ToeBase' });
+  for (const m of ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'])
+    for (const i of [1, 2]) MIXAMO_NEXT[`${side}Hand${m}${i}`] = `${side}Hand${m}${i + 1}`;
+}
+// Mixamo bone names carry a prefix that varies (mixamorig, mixamorig1, mixamorig2, … or none). Every Mixamo
+// skeleton has exactly one bone ending in "Hips": whatever comes before that is this file's prefix.
+function mixamoPrefix(g) {
+  let hips = null;
+  g.traverse(o => { if (!hips && o.isBone && o.name.endsWith('Hips')) hips = o; });
+  return hips ? hips.name.slice(0, -'Hips'.length) : null;
+}
+const mixamoBone = (g, n) => g.getObjectByName(g.userData.mixamoPrefix + n);
+// A Mixamo animation as an animation of his CC5 bones (sampled 30 times a second).
+// Each CC5 bone turns, in the scene, exactly as its Mixamo bone turned from its own rest pose:
+//   target = A · (mixamo now · mixamo rest⁻¹) · A⁻¹ · C⁻¹ · CC5 rest
+// where A turns the Mixamo skeleton's frame into the CC5 skeleton's frame (worked out from each
+// skeleton's hips, head and thighs, so neither file's up axis or facing is assumed), and C turns the Mixamo bone's rest direction into the CC5 bone's rest direction (Mixamo's arms
+// are straight out at rest, CC5's are angled down), so the limbs point the same way, not just turn
+// the same amount. The hips also move: by the Mixamo hips' move since the animation's first frame,
+// turned by A and scaled by the hips-to-head distances (a Mixamo file may keep its hips somewhere else
+// at rest than in the animation).
+// ---------- Arm twist (Body tab; saved with the mouth shapes as "_twist") ----------
+// CC5 skins sleeves and arm skin largely to its twist bones (CC_Base_L_UpperarmTwist01, ..., ForearmTwist..).
+// Without sharing, they only ride along with their arm, so an arm's whole roll lands at the shoulder.
+// With sharing, each twist bone keeps only part of the roll, by its place along the limb:
+//   upper arm: a twist bone at fraction f of the way from shoulder to elbow keeps 1 - upper·(1 - f)
+//              of the upper arm's roll (upper = 0: all of it, as without sharing)
+//   forearm:   a twist bone at fraction f from elbow to wrist takes forearm·f of the hand's roll
+//              beyond the forearm (forearm = 0: none, as without sharing)
+let TWIST = { on: true, upper: 0.5, fore: 0.5 };
+const TWIST_START = { ...TWIST };                   // "Restore Default Settings" on the Body tab
+
+function fromMixamo(g, clip) {
+  const pairs = [];
+  for (const [m, c] of Object.entries(MIXAMO_TO_CC)) {
+    const s = mixamoBone(g, m), t = model.getObjectByName(c);
+    if (s && t) pairs.push({ m, s, t });
+  }
+  const depth = o => { let d = 0; while (o.parent) { d++; o = o.parent; } return d; };
+  pairs.sort((a, b) => depth(a.t) - depth(b.t));                    // parents before children
+  standStill(); model.updateMatrixWorld(true); g.updateMatrixWorld(true);
+  const wq = o => o.getWorldQuaternion(new THREE.Quaternion()), wp = o => o.getWorldPosition(new THREE.Vector3());
+  // each skeleton's own frame at rest: up = hips to head, right = left thigh to right thigh
+  const need = { Hips: 'CC_Base_Hip', Head: 'CC_Base_Head', LeftUpLeg: 'CC_Base_L_Thigh', RightUpLeg: 'CC_Base_R_Thigh' };
+  for (const [m, c] of Object.entries(need))
+    if (!mixamoBone(g, m) || !model.getObjectByName(c)) throw new Error(`cannot convert: bone ${m} or ${c} missing`);
+  const frameOf = (hips, head, l, r) => {
+    const up = wp(head).sub(wp(hips)).normalize(), right = wp(r).sub(wp(l));
+    right.addScaledVector(up, -right.dot(up)).normalize();
+    return new THREE.Matrix4().makeBasis(right, up, new THREE.Vector3().crossVectors(right, up));
+  };
+  const S = n => mixamoBone(g, n), T = n => model.getObjectByName(need[n]);
+  const ms = frameOf(S('Hips'), S('Head'), S('LeftUpLeg'), S('RightUpLeg'));
+  const mt = frameOf(T('Hips'), T('Head'), T('LeftUpLeg'), T('RightUpLeg'));
+  const A = new THREE.Quaternion().setFromRotationMatrix(mt.multiply(ms.transpose())), Ainv = A.clone().invert();
+  const scale = wp(T('Head')).distanceTo(wp(T('Hips'))) / wp(S('Head')).distanceTo(wp(S('Hips')));
+  for (const p of pairs) {
+    p.s0inv = wq(p.s).invert(); p.t0 = wq(p.t);
+    const nm = MIXAMO_NEXT[p.m], ns = nm && mixamoBone(g, nm), nt = nm && model.getObjectByName(MIXAMO_TO_CC[nm]);
+    p.cinv = new THREE.Quaternion();
+    if (ns && nt) p.cinv.setFromUnitVectors(wp(ns).sub(wp(p.s)).applyQuaternion(A).normalize(),
+                                            wp(nt).sub(wp(p.t)).normalize()).invert();
+  }
+  // the twist bones of each limb, at rest: where they sit along it, and their rest turn
+  const limbs = [];
+  if (TWIST.on) for (const sd of ['L', 'R']) {
+    const B = n => model.getObjectByName(`CC_Base_${sd}_${n}`);
+    for (const [name, start, end, share, fromHand] of [['Upperarm', B('Upperarm'), B('Forearm'), TWIST.upper, false],
+                                                       ['Forearm', B('Forearm'), B('Hand'), TWIST.fore, true]]) {
+      if (!start || !end) continue;
+      const re = new RegExp(`^CC_Base_${sd}_${name}Twist\\d+$`), bones = [];
+      model.traverse(o => { if (o.isBone && re.test(o.name)) bones.push(o); });
+      if (!bones.length) continue;
+      const p0 = wp(start), len = wp(end).distanceTo(p0) || 1;
+      limbs.push({ start, end, hand: end, share, fromHand,
+                   axis0: wp(end).sub(p0).normalize(), start0inv: wq(start).invert(), end0inv: wq(end).invert(),
+                   bones: bones.map(b => ({ b, q0: wq(b), f: Math.min(1, wp(b).distanceTo(p0) / len) })) });
+    }
+  }
+  const twistBones = limbs.flatMap(l => l.bones);
+  const fps = 30, n = Math.max(2, Math.ceil(clip.duration * fps) + 1);
+  const times = new Float32Array(n), vals = pairs.map(() => new Float32Array(n * 4)), hipVals = new Float32Array(n * 3);
+  const twistVals = twistBones.map(() => new Float32Array(n * 4));
+  const sm = new THREE.AnimationMixer(g); sm.clipAction(clip).play();
+  const hip = pairs.find(p => p.m === 'Hips');
+  sm.setTime(0); g.updateMatrixWorld(true);              // the hips at the animation's first frame
+  const sHip0 = hip && wp(hip.s), tHip0 = hip && wp(hip.t);
+  const q = new THREE.Quaternion(), pq = new THREE.Quaternion();
+  for (let i = 0; i < n; i++) {
+    const t = Math.min(i / fps, clip.duration); times[i] = t;
+    sm.setTime(Math.min(t, clip.duration - 1e-4)); g.updateMatrixWorld(true);   // the very end would wrap to the start
+    pairs.forEach((p, k) => {
+      q.copy(A).multiply(wq(p.s)).multiply(p.s0inv).multiply(Ainv).multiply(p.cinv).multiply(p.t0);   // where the CC5 bone should be turned
+      p.t.parent.getWorldQuaternion(pq);
+      p.t.quaternion.copy(pq.invert().multiply(q));                       // the same, relative to its parent
+      if (p === hip) p.t.position.copy(p.t.parent.worldToLocal(wp(p.s).sub(sHip0).applyQuaternion(A).multiplyScalar(scale).add(tHip0)));
+      p.t.updateMatrixWorld(true);
+      p.t.quaternion.toArray(vals[k], i * 4);
+      if (p === hip) p.t.position.toArray(hipVals, i * 3);
+    });
+    // the twist bones: how far each limb (or the hand beyond the forearm) rolls about its own length now
+    let tk = 0;
+    for (const L of limbs) {
+      const D = wq(L.start).multiply(L.start0inv);                      // the limb's turn since rest
+      const a = L.axis0.clone().applyQuaternion(D);                      // its length now
+      const swing = new THREE.Quaternion().setFromUnitVectors(L.axis0, a);
+      let roll;                                                          // roll about a, in radians
+      if (!L.fromHand) {
+        const tw = D.clone().multiply(swing.clone().invert());
+        roll = 2 * Math.atan2(new THREE.Vector3(tw.x, tw.y, tw.z).dot(a), tw.w);
+      } else {                                                          // the hand's roll beyond the forearm
+        const E = wq(L.hand).multiply(L.end0inv).multiply(D.clone().invert());
+        const s2 = new THREE.Quaternion().setFromUnitVectors(a, a.clone().applyQuaternion(E));
+        const tw = E.multiply(s2.invert());
+        roll = 2 * Math.atan2(new THREE.Vector3(tw.x, tw.y, tw.z).dot(a), tw.w);
+      }
+      for (const T of L.bones) {
+        const keep = L.fromHand ? L.share * T.f : (1 - L.share * (1 - T.f)) - 1;   // roll to add to riding along
+        const extra = new THREE.Quaternion().setFromAxisAngle(a, keep * roll);
+        q.copy(extra).multiply(D).multiply(T.q0);                        // ride along with the limb, plus the share
+        T.b.parent.getWorldQuaternion(pq);
+        T.b.quaternion.copy(pq.invert().multiply(q));
+        T.b.updateMatrixWorld(true);
+        T.b.quaternion.toArray(twistVals[tk++], i * 4);
+      }
+    }
+  }
+  sm.stopAllAction(); standStill(); model.updateMatrixWorld(true);
+  const tracks = pairs.map((p, k) => new THREE.QuaternionKeyframeTrack(p.t.name + '.quaternion', times, vals[k]));
+  twistBones.forEach((T, k) => tracks.push(new THREE.QuaternionKeyframeTrack(T.b.name + '.quaternion', times, twistVals[k])));
+  if (hip) tracks.push(new THREE.VectorKeyframeTrack(hip.t.name + '.position', times, hipVals));
+  console.log(`Cicero head: Mixamo animation "${clip.name}" converted: ${pairs.length} bones; arm twist `
+              + (TWIST.on ? `on (upper arm ${TWIST.upper.toFixed(2)}, forearm ${TWIST.fore.toFixed(2)}), ${twistBones.length} twist bones`
+                          : 'off (twist bones ride along with their arms)'));
+  return { clip: new THREE.AnimationClip(clip.name, clip.duration, tracks), bones: pairs.length, twist: twistBones.length };
+}
+// A Mixamo animation on a Mixamo-compatible character, as it is: the library's bone prefix is renamed to
+// his, only the bones' turns are kept, and the hips' movement is scaled to his size (leg length: hips to
+// left foot, each measured in its own file's units, so his feet stay on the ground). Other bones' positions are left out: they would give him the
+// library character's bone lengths.
+function forCharacter(g, clip) {
+  const from = g.userData.mixamoPrefix, to = MODEL_PREFIX;
+  standStill(); model.updateMatrixWorld(true); g.updateMatrixWorld(true);
+  const span = (hips, foot) => hips.parent.worldToLocal(foot.getWorldPosition(new THREE.Vector3())).distanceTo(hips.position);
+  const sh = mixamoBone(g, 'Hips'), sf = mixamoBone(g, 'LeftFoot'), th = model.getObjectByName(to + 'Hips'), tf = model.getObjectByName(to + 'LeftFoot');
+  if (!sh || !sf || !th || !tf) throw new Error(`cannot use it: Hips or LeftFoot missing (animation prefix "${from}", his prefix "${to}")`);
+  const scale = span(th, tf) / span(sh, sf);
+  const tracks = [];
+  for (const t of clip.tracks) {
+    const { nodeName, propertyName } = THREE.PropertyBinding.parseTrackName(t.name);
+    if (!nodeName.startsWith(from)) continue;
+    const bone = to + nodeName.slice(from.length);
+    if (propertyName === 'quaternion') { const c = t.clone(); c.name = bone + '.quaternion'; tracks.push(c); }
+    else if (propertyName === 'position' && nodeName === from + 'Hips') {
+      const c = t.clone(); c.name = bone + '.position';
+      for (let i = 0; i < c.values.length; i++) c.values[i] *= scale;
+      tracks.push(c);
+    }
+  }
+  console.log(`Cicero head: Mixamo animation "${clip.name}" played on his own bones: ${tracks.length} tracks, `
+              + `prefix "${from}" -> "${to}", hips movement × ${scale.toFixed(3)}`);
+  return new THREE.AnimationClip(clip.name, clip.duration, tracks);
+}
+async function loadBodyLib() {
+  if (bodyLib || bodyLibError) return;
+  if (!BODY_FILE) {
+    bodyLibError = `No idle for ${modelFile}: his skeleton is neither CC5 nor Mixamo-compatible`;
+    console.error('Cicero head: ' + bodyLibError);
+    return;
+  }
+  if (!bodyLoading) bodyLoading = (async () => {
+    $('bodyReport').textContent = `Loading ${BODY_FILE}…`;
+    try {
+      const g = await new FBXLoader().loadAsync('./' + BODY_FILE, p => {
+        if (p.total) $('bodyReport').textContent = `Loading ${BODY_FILE}… ${(p.loaded / 1e6).toFixed(0)} of ${(p.total / 1e6).toFixed(0)} MB`;
+      });
+      if (!g.animations.length) throw new Error('it contains no animation');
+      const clip = g.animations[0];
+      if (!CC5) {                                       // Mixamo-compatible character: played on his own bones
+        g.userData.mixamoPrefix = mixamoPrefix(g);
+        if (g.userData.mixamoPrefix === null)
+          throw new Error(`no Mixamo skeleton: no bone ends in "Hips" (e.g. ${trackNode(clip.tracks[0])})`);
+        bodyLib = { name: clip.name, names: g.animations.map(a => a.name), src: { g, clip, mixamo: false, direct: true } };
+        buildBodyClips();
+        return;
+      }
+      const known = clip.tracks.filter(t => model.getObjectByName(trackNode(t)));
+      let mixamo = false;
+      if (!known.length) {                              // not on the CC5 skeleton: Mixamo is converted
+        g.userData.mixamoPrefix = mixamoPrefix(g);
+        if (g.userData.mixamoPrefix === null)
+          throw new Error(`no Mixamo skeleton: no bone ends in "Hips" (e.g. ${trackNode(clip.tracks[0])})`);
+        mixamo = true;
+      }
+      bodyLib = { name: clip.name, names: g.animations.map(a => a.name), src: { g, clip, mixamo } };
+      buildBodyClips();
+    } catch (e) {
+      bodyLibError = `Could not use ${BODY_FILE}: ${e.message || e}`;
+      console.error('Cicero head: ' + bodyLibError);
+    }
+  })();
+  await bodyLoading;
+}
+const trackNode = t => THREE.PropertyBinding.parseTrackName(t.name).nodeName;
+// The clips the Body buttons play, made from the library's first animation (a Mixamo one converted,
+// with the arm twist as set now). Called when the library loads and when the twist settings change.
+function buildBodyClips() {
+  const { g, clip: src, mixamo, direct } = bodyLib.src;
+  let clip = src, how = '';
+  if (direct) {
+    clip = forCharacter(g, src);
+    how = ` · Mixamo, on his own bones as it is (animation prefix "${g.userData.mixamoPrefix}", his "${MODEL_PREFIX}")`;
+  } else if (mixamo) {
+    const r = fromMixamo(g, src);
+    clip = r.clip;
+    how = ` · converted from Mixamo (${r.bones} bones, prefix "${g.userData.mixamoPrefix}")`
+          + (TWIST.on ? ` · arm twist on: ${r.twist} twist bones` : ' · arm twist off');
+  }
+  const keep = test => {                                // a copy of the clip with only the tracks that pass
+    const c = clip.clone();
+    c.tracks = c.tracks.filter(t => !t.name.includes('morphTargetInfluences') && model.getObjectByName(trackNode(t)) && test(trackNode(t)));
+    return c;
+  };
+  Object.assign(bodyLib, {
+    idle: keep(n => !belowHead.has(n)),                                // body, neck and head
+    combined: keep(n => !belowHead.has(n) && !ourHead.has(n)),         // body only
+    matched: clip.tracks.filter(t => model.getObjectByName(trackNode(t))).length, total: clip.tracks.length, how });
+}
+function rebuildBody() {                                // twist settings changed: convert again, keep playing
+  if (!bodyLib || !bodyLib.src) { showBodyPanel(); return; }
+  const mode = bodyMode;
+  mixer.stopAllAction(); bodyAction = null; standStill();
+  buildBodyClips();
+  if (mode === 'idle' || mode === 'combined') { bodyAction = mixer.clipAction(bodyLib[mode]); bodyAction.play(); }
+  showBodyPanel();
+}
+function buildTwistPanel() {
+  const box = $('twistBox'); if (!box) return;
+  box.innerHTML = '';
+  if (!CC5) { box.innerHTML = '<div class="note">CC5 characters only (their twist bones); not used for this character.</div>'; return; }
+  const r0 = document.createElement('label'); r0.className = 'row';
+  r0.innerHTML = `<input type="checkbox" ${TWIST.on ? 'checked' : ''}> <span>Twist bones share the arms' roll (as in CC5)</span>`;
+  r0.querySelector('input').onchange = e => { TWIST.on = e.target.checked; $('saveMsg').textContent = 'Unsaved changes';
+    console.log(`Cicero head: arm twist switched ${TWIST.on ? 'on' : 'off'}`); buildTwistPanel(); rebuildBody(); };
+  box.appendChild(r0);
+  for (const [label, k] of [['Upper arm spread (0 = none)', 'upper'], ['Forearm spread (0 = none)', 'fore']]) {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = `<span>${label}</span><input type="range" min="0" max="1" step="0.05" value="${TWIST[k]}" ${TWIST.on ? '' : 'disabled'}><span>${TWIST[k].toFixed(2)}</span>`;
+    const inp = r.querySelector('input'), out = r.lastChild;
+    inp.oninput = () => { TWIST[k] = +inp.value; out.textContent = (+inp.value).toFixed(2); $('saveMsg').textContent = 'Unsaved changes'; };
+    inp.onchange = () => { console.log(`Cicero head: arm twist ${label.split(' (')[0]} set to ${TWIST[k].toFixed(2)}`); rebuildBody(); };
+    box.appendChild(r);
+  }
+}
+async function setBody(mode) {
+  bodyMode = mode;
+  mixer.stopAllAction(); bodyAction = null;
+  standStill();                                         // start from his rest pose, then the new choice
+  if (mode === 'idle' || mode === 'combined') {
+    await loadBodyLib();
+    if (bodyMode !== mode) return;                      // another button was pressed while loading
+    if (bodyLib) { bodyAction = mixer.clipAction(bodyLib[mode]); bodyAction.play(); }
+  }
+  showBodyPanel();
+}
+function showBodyPanel() {
+  const box = $('bodyModes'); if (!box) return;
+  box.innerHTML = '';
+  for (const [k, label] of Object.entries(BODY_MODES)) {
+    const b = document.createElement('button'); b.textContent = label; b.classList.toggle('on', bodyMode === k);
+    b.onclick = () => setBody(k);
+    box.appendChild(b);
+  }
+  $('bodyReport').textContent = bodyLibError ? bodyLibError
+    : bodyLib ? `Idle: "${bodyLib.name}" (first of ${bodyLib.names.length} in ${BODY_FILE}: ${bodyLib.names.join(', ')}) · `
+                + `${bodyLib.matched} of ${bodyLib.total} tracks match his bones${bodyLib.how}`
+    : BODY_FILE ? `The idle comes from ${BODY_FILE}, loaded when you first choose Idle or Combined.`
+  : `No idle for this character: his skeleton is neither CC5 nor Mixamo-compatible.`;
+  if (bodyLibError) $('bodyReport').style.color = '#e05a4a';
+}
+
+// Life settings (adjustable in the tuner, saved with the mouth shapes as "_life")
+let LIFE = { head: 1.0, smooth: 0.8, nod: 1.0, blinkEvery: 4, idleAfter: 3, wander: 20 };
+const LIFE_START = { ...LIFE };                    // "Restore Default Settings" on the Life tab
+const life = {
+  on: true, t: 0,
+  brow: 0,
+  blink: 0, blinkT: -1, nextBlink: R(1, 4), double: false,
+  gaze: { x: 0, y: 0 }, gazeTo: { x: 0, y: 0 }, nextGaze: R(0.5, 2),
+  kick: 0, accent: 0, accents: [], nextAccent: 0,
+  amp: 1, pose: { y: 0, p: 0, r: 0 }, pose2: { y: 0, p: 0, r: 0 },
+  phase: Array.from({ length: 6 }, () => R(0, 100)),
+};
+function startBlink() { if (life.blinkT < 0) life.blinkT = 0; }
+
+// ---------- Attention: when nobody is talking, he starts looking around the room ----------
+// The quiet time starts when the page loads and whenever he finishes speaking. After
+// LIFE.idleAfter seconds he looks at places around the room (up to LIFE.wander degrees, wider
+// the longer he is ignored), glancing back at you now and then. His eyes move first; his head
+// follows a moment later and takes most of the turn.
+// He is woken (looks back at you) when you press Start recording or enter text, and keeps
+// paying attention until he answers, or for WAIT_LIMIT seconds if no answer comes.
+const WAIT_LIMIT = 30;
+const att = {
+  quiet: 0,                      // seconds of silence so far
+  waiting: 0,                    // > 0: someone spoke to him, he waits for his own answer (seconds left)
+  lookTo: { y: 0, p: 0 },        // where his attention is (degrees; 0,0 = at you)
+  eye: { y: 0, p: 0 },           // eyes: jump there quickly
+  head: { y: 0, p: 0 }, head1: { y: 0, p: 0 },   // head: follows slowly (two smoothing stages)
+  next: 0,                       // seconds until the next look
+};
+function wake() {
+  att.quiet = 0; att.waiting = WAIT_LIMIT; att.next = 0;
+  if (Math.abs(att.lookTo.y) > 8) startBlink();          // people often blink when turning back
+  att.lookTo = { y: 0, p: 0 };
+}
+// The record button (another frame on the page) announces when you start and stop recording
+try {
+  const ch = new BroadcastChannel('cicero');
+  ch.onmessage = e => {
+    const type = e.data && e.data.type;
+    if (type === 'listening' || type === 'heard') wake();
+    else if (type === 'quiet') att.waiting = 0;            // nothing was said after all
+  };
+} catch (e) { /* no BroadcastChannel: he just won't wake on recording */ }
+// Entering text: Enter in the typing box, or the Send button (typing alone does not wake him)
+try {
+  const doc = window.parent.document;
+  doc.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.closest && e.target.closest('[data-testid="stForm"]')) wake();
+  }, true);
+  doc.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('[data-testid="stFormSubmitButton"]')) wake();
+  }, true);
+} catch (e) { /* page not reachable from here: he just won't wake on typed text */ }
+
+function updateAttention(dt, speaking) {
+  if (speaking) { att.quiet = 0; att.waiting = 0; att.lookTo = { y: 0, p: 0 }; }
+  else if (att.waiting > 0) { att.waiting -= dt; att.quiet = 0; }
+  else att.quiet += dt;
+  const idle = att.quiet - LIFE.idleAfter;
+  if (idle > 0) {
+    att.next -= dt;
+    if (att.next <= 0) {
+      const level = 0.5 + 0.5 * Math.min(1, idle / 20);        // wanders wider the longer he is ignored
+      const old = att.lookTo;
+      if (Math.random() < 0.2 && Math.abs(old.y) > 3) {         // a glance back at you
+        att.lookTo = { y: R(-1.5, 1.5), p: R(-1, 1) }; att.next = R(0.6, 1.5);
+      } else {
+        const side = Math.random() < 0.5 ? -1 : 1;
+        att.lookTo = { y: side * R(0.35, 1) * LIFE.wander * level,
+                       p: R(-0.3, 0.35) * LIFE.wander * level * 0.5 };   // + = down
+        att.next = R(2, 8);                                     // holds each look a while (bored, not busy)
+      }
+      if (Math.abs(att.lookTo.y - old.y) > 10 && Math.random() < 0.6) startBlink();
+    }
+  }
+  // eyes: fast jump; head: slower, two stages, so it starts and stops softly
+  const ke = ease(dt, 0.05), kh = ease(dt, att.waiting > 0 ? 0.22 : 0.4);
+  for (const c of ['y', 'p']) {
+    att.eye[c] += (att.lookTo[c] - att.eye[c]) * ke;
+    att.head1[c] += (att.lookTo[c] - att.head1[c]) * kh;
+    att.head[c] += (att.head1[c] - att.head[c]) * kh;
+  }
+}
+// ---------- Mood: one per reply, shown as a reaction that lives on ----------
+//   react  from the moment the mood arrives (before his voice is ready): full strength
+//   speak  he talks: full strength for EMO.timing.hold seconds, then eased to the "sustain" share,
+//          rising again on stressed syllables, with a slow small variation so it never looks frozen
+//   after  he has stopped: the sustain share fades over EMO.timing.fade seconds
+// Every emotion has its own weight; each moves smoothly to its target, so a new mood blends in
+// from the old one instead of jumping.
+const mood = { name: 'neutral', peak: 0, t: 0, phase: 'after', speakT: 0, afterT: 1e9 };
+const moodW = Object.fromEntries(MOODS.map(m => [m, 0]));
+let lastMoodId = null, emoHeld = null, emoStrength = 1, emoEditing = 'pleased', reactTimer = null;
+function startMood(name, strength) {
+  if (name !== 'neutral' && !MOODS.includes(name)) {
+    console.warn(`Cicero head: unknown mood ${name}; showing a neutral face`); name = 'neutral';
+  }
+  Object.assign(mood, { name, peak: name === 'neutral' ? 0 : Math.max(0, Math.min(1, +strength || 0)),
+                        t: 0, phase: 'react', speakT: 0, afterT: 0 });
+}
+function updateMood(dt, speaking) {
+  const T = EMO.timing, acc = life.accent;
+  mood.t += dt;
+  let level = 0;
+  if (mood.phase === 'react') {
+    level = mood.peak;
+    if (speaking) { mood.phase = 'speak'; mood.speakT = 0; }
+    else if (mood.t > WAIT_LIMIT) { mood.phase = 'after'; mood.afterT = 0; }   // no voice came
+  }
+  if (mood.phase === 'speak') {
+    mood.speakT += dt;
+    level = mood.speakT < T.hold ? mood.peak
+          : mood.peak * Math.min(1, T.sustain * (1 + 0.06 * Math.sin(mood.t * 0.9)) + 0.3 * acc);
+    if (!speaking) { mood.phase = 'after'; mood.afterT = 0; }
+  }
+  if (mood.phase === 'after') {
+    mood.afterT += dt;
+    level = mood.peak * T.sustain * Math.exp(-mood.afterT / Math.max(T.fade, 0.1));
+  }
+  for (const m of MOODS) {
+    const tgt = emoHeld ? (m === emoHeld ? emoStrength : 0) : (m === mood.name ? level : 0);
+    moodW[m] += (tgt - moodW[m]) * ease(dt, tgt > moodW[m] ? 0.25 : 0.6);   // rise fast, fall slower
+  }
+}
+function moodMotion() {               // the emotions' head motion, weighted by how strong each is now
+  const out = { head: 0, nod: 0, pitch: 0, tilt: 0, away: 0 };
+  for (const m of MOODS) {
+    const w = moodW[m]; if (w < 1e-4) continue;
+    const mo = EMO.recipes[m].motion;
+    for (const k in out) out[k] += w * (mo[k] || 0);
+  }
+  return out;
+}
+let emoJaw = 0;                     // degrees the emotions open the jaw (added in frame())
+function writeFace(speaking) {
+  const sum = {};
+  emoJaw = 0;
+  for (const m of MOODS) emoJaw += moodW[m] * (EMO.recipes[m].face.Jaw_Open || 0);
+  if (speaking) emoJaw *= EMO.timing.mouth;
+  for (const c of EMO_NAMES) {
+    let v = 0;
+    for (const m of MOODS) v += moodW[m] * (EMO.recipes[m].face[c] || 0);
+    if (EMO_CONTROLS[c].mouth && speaking) v *= EMO.timing.mouth;
+    sum[c] = v;
+  }
+  for (const { mesh, slots, all } of faceTargets) {
+    const val = new Map(all.map(i => [i, 0]));
+    const add = (key, v) => { if (v && slots[key]) for (const i of slots[key]) val.set(i, val.get(i) + v); };
+    if (life.on) { add('blink', life.blink); add('brow', life.brow); }
+    for (const c of EMO_NAMES) add('emo:' + c, sum[c]);
+    for (const [i, v] of val) mesh.morphTargetInfluences[i] = Math.max(0, Math.min(1.2, v));
+  }
+}
+
+// Loud syllables that stand out from their surroundings -> nods and brow raises
+function findAccents(env, rate) {
+  const out = []; if (!env || !env.length) return out;
+  const max = Math.max(...env); let last = -1;
+  for (let i = 3; i < env.length; i++) {
+    const before = (env[i - 1] + env[i - 2] + env[i - 3]) / 3;
+    const t = i / rate;
+    if (env[i] > 0.55 * max && env[i] > before * 1.35 && t - last > 0.6) { out.push(t); last = t; }
+  }
+  return out;
+}
+const ease = (dt, tau) => 1 - Math.exp(-dt / Math.max(tau, 0.001));
+
+function updateLife(dt, speaking) {
+  life.t += dt; const t = life.t, P = life.phase;
+  updateAttention(dt, speaking);
+  const mm = moodMotion();                                 // the current mood's head motion
+  // blinks: around every LIFE.blinkEvery seconds (random), sometimes a double blink
+  life.nextBlink -= dt;
+  if (life.nextBlink <= 0) { startBlink(); life.double = Math.random() < 0.15; life.nextBlink = R(0.5, 1.5) * LIFE.blinkEvery; }
+  if (life.blinkT >= 0) {
+    life.blinkT += dt;
+    const c = 0.07, o = 0.13;                                 // close / open seconds
+    life.blink = life.blinkT < c ? life.blinkT / c : Math.max(0, 1 - (life.blinkT - c) / o);
+    if (life.blinkT > c + o) { life.blinkT = -1; life.blink = 0; if (life.double) { life.double = false; life.nextBlink = 0.12; } }
+  }
+  // eye glances: mostly at the viewer, sometimes away; eyes jump fast, then hold
+  life.nextGaze -= dt;
+  if (life.nextGaze <= 0) {
+    const away = Math.random() < (speaking ? 0.25 : 0.35) * Math.max(0, 1 + mm.away);
+    life.gazeTo = away ? { x: R(-4, 3), y: R(-9, 9) } : { x: R(-1.2, 1.2), y: R(-2, 2) };
+    if (Math.abs(life.gazeTo.y - life.gaze.y) > 6 && Math.random() < 0.5) startBlink();
+    life.nextGaze = away ? R(0.6, 1.5) : R(1, 3.5);
+  }
+  const ke = ease(dt, 0.035);
+  life.gaze.x += (life.gazeTo.x - life.gaze.x) * ke; life.gaze.y += (life.gazeTo.y - life.gaze.y) * ke;
+  // speech accents: a soft rise (~0.15 s) and a slow fall (~0.5 s), never a jump
+  if (speaking) {
+    const now = audio.currentTime;
+    while (life.nextAccent < life.accents.length && life.accents[life.nextAccent] <= now) { life.kick = 1; life.nextAccent++; }
+  }
+  life.kick *= Math.exp(-dt / 0.25);
+  life.accent += (life.kick - life.accent) * ease(dt, 0.15);
+  const acc = life.accent;
+  // head: slow drift (a bit bigger while talking) + follows the eyes a little
+  life.amp += ((speaking ? 1.3 : 1) - life.amp) * ease(dt, 1.5);
+  const a = life.amp * LIFE.head * Math.max(0.2, 1 + mm.head);
+  const nod = LIFE.nod * Math.max(0, 1 + mm.nod);
+  const w = (f, i) => Math.sin(t * f + P[i]);
+  const target = {
+    y: a * (1.4 * w(0.31, 0) + 0.7 * w(0.67, 1)) + 0.25 * life.gaze.y,
+    p: a * (0.7 * w(0.23, 2) + 0.4 * w(0.53, 3)) + 0.2 * life.gaze.x,
+    r: a * (0.6 * w(0.19, 4) + 0.3 * w(0.47, 5)),
+  };
+  // two gentle smoothing stages -> no sudden starts or stops
+  const k = ease(dt, LIFE.smooth / 2);
+  for (const c of ['y', 'p', 'r']) {
+    life.pose[c] += (target[c] - life.pose[c]) * k;
+    life.pose2[c] += (life.pose[c] - life.pose2[c]) * k;
+  }
+  const drift = { y: life.pose2.y, p: life.pose2.p + 1.6 * nod * acc + mm.pitch };
+  // looking around: the head takes 75% of the turn, the eyes the rest (and lead it)
+  const yaw = drift.y + 0.75 * att.head.y, pitch = drift.p + 0.75 * att.head.p, roll = life.pose2.r + mm.tilt;
+  if (bodyMode === 'head' || bodyMode === 'combined') {   // Body tab: our head motion (else still, or the idle's)
+    turn(bones.neck, pitch * 0.4, yaw * 0.4, roll * 0.4);
+    turn(bones.head, pitch * 0.6, yaw * 0.6, roll * 0.6);
+  }
+  if (bodyMode === 'head') turn(bones.spine, 0.35 * Math.sin(t * 2 * Math.PI / 4.2), 0, 0);   // breathing (an idle has its own)
+  // eyes: small glances, countering the drift a little so he keeps looking at you, plus the part
+  // of the look-around the head has not (yet) taken (limited to what eyes can comfortably do)
+  const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+  const ey = clamp(att.eye.y - 0.75 * att.head.y, 35), ep = clamp(att.eye.p - 0.75 * att.head.p, 25);
+  turn(bones.eyeL, life.gaze.x - 0.3 * drift.p + ep, life.gaze.y - 0.4 * drift.y + ey, 0);
+  turn(bones.eyeR, life.gaze.x - 0.3 * drift.p + ep, life.gaze.y - 0.4 * drift.y + ey, 0);
+  // blink and brow accents: written together with the emotions (writeFace)
+  life.brow = 0.4 * nod * acc;
+}
+function resetLife() {
+  for (const b of Object.values(bones)) if (b) b.o.quaternion.copy(b.pInv).multiply(b.w);
+  life.blink = 0; life.brow = 0;          // writeFace leaves them out while life is off
+}
+
+// ---------- Speech ----------
+const audio = new Audio();
+audio.preservesPitch = true;
+let cues = [], lastNonce = null, tune = false, savedShapes = null, savedStyle = null, charName = '';
+let VOICES = null, voiceNow = null, savedVoice = null;     // the Voice tab (tuner only)
+let speakSources = null;   // the Speak row: {current, sentences, chosen} from Python
+let LISTEN = null, LISTEN_SAVED = null, LISTEN_START = null, VOWEL_MODES = null;   // the Listening tab
+let DEMOS = null, DEMO_CHARS = [];       // the Demos tab: {default_hidden, lists}; every character {name, language}
+const $ = id => document.getElementById(id);
+audio.onplay = () => { held = null; refreshPanel();
+  life.nextAccent = life.accents.findIndex(a => a >= audio.currentTime); if (life.nextAccent < 0) life.nextAccent = life.accents.length;
+  if (audio.currentTime < 0.05) startBlink(); };              // people often blink as they start talking
+audio.onended = () => { $('tPlay').textContent = '▶ Play'; nextPart(); };
+audio.onpause = () => { $('tPlay').textContent = '▶ Play'; };
+
+// Saved emotions -> EMO: a saved recipe replaces the starting one as a whole (a slider set to 0
+// stays 0); timing values not saved yet keep their starting values.
+function emotionsFrom(saved) {
+  const e = structuredClone(EMO_START);
+  for (const m of MOODS) if (saved.recipes && saved.recipes[m])
+    e.recipes[m] = { face: { ...saved.recipes[m].face }, motion: { ...e.recipes[m].motion, ...saved.recipes[m].motion } };
+  e.timing = { ...e.timing, ...(saved.timing || {}) };
+  return e;
+}
+// Mouth shapes and emotion faces per character: saved as "_face" -> name -> {mouth, emotion_faces}.
+// A character without his own uses the shared set (the letters and emotion faces saved before 9.6).
+function faceOf(name) {
+  const own = (savedShapes._face || {})[name], shared = emotionsFrom(savedShapes._emotions || {});
+  const mouth = {}, faces = {};
+  for (const L of ORDER) mouth[L] = structuredClone((own && own.mouth && own.mouth[L]) || savedShapes[L] || MOUTH_START[L]);
+  for (const m of MOODS) faces[m] = structuredClone((own && own.emotion_faces && own.emotion_faces[m]) || shared.recipes[m].face);
+  return { mouth, faces, own: !!own };
+}
+function useFace(f, part = 'both') {
+  if (part !== 'emotions') for (const L of ORDER) SHAPES[L] = structuredClone(f.mouth[L]);
+  if (part !== 'mouth') for (const m of MOODS) EMO.recipes[m].face = structuredClone(f.faces[m]);
+}
+function applyArgs() {
+  const a = pending; if (!a) return;
+  sizeFrame(a);
+  if (a.voices && !VOICES) { VOICES = a.voices; voiceNow = savedVoice = a.voices.current; }
+  if (a.sources) speakSources = a.sources;
+  if (a.listening && !LISTEN) {          // the listening settings: values, defaults, vowel-length choices
+    LISTEN = { ...a.listening.values }; LISTEN_SAVED = { ...LISTEN };
+    LISTEN_START = { ...a.listening.defaults }; VOWEL_MODES = a.listening.vowel_modes;
+  }
+  if (a.demos && !DEMOS) { DEMOS = structuredClone(a.demos.settings); DEMO_CHARS = a.demos.characters || []; }
+  if (tune) refreshSpeakRow();
+  if (a.shapes && !savedShapes) { SHAPES = structuredClone(a.shapes); savedShapes = structuredClone(a.shapes);
+    if (SHAPES._hair) HAIR = { ...HAIR, ...SHAPES._hair };
+    if (SHAPES._twist) TWIST = { ...TWIST, ...SHAPES._twist };
+    if (SHAPES._light) LIGHT = { ...LIGHT, ...SHAPES._light };
+    applyLight();
+    if (SHAPES._emotions) EMO = emotionsFrom(SHAPES._emotions);
+    useFace(faceOf(a.character || ''));          // his own mouth shapes and emotion faces
+    applyHair(); }
+  if (!savedStyle) {                      // his own speaking style (Python picks it for this character)
+    LIFE = { ...LIFE, ...(a.style || {}) }; savedStyle = { ...LIFE }; charName = a.character || '';
+  }
+  if (a.mood && a.mood.id !== lastMoodId) { lastMoodId = a.mood.id; startMood(a.mood.name, a.mood.strength); }
+  if (a.tune && !tune) { tune = true; document.body.classList.add('tune'); buildPanel(); resize(); }
+  if (a.life === false) life.on = false;
+  if (tune) { life.on = $('tLife').checked; }
+  if (!tune && a.parts) { takeParts(a); return; }   // conversation: his reply, one sentence at a time
+  if (!a.audio || a.nonce === lastNonce) return;   // nothing new to say: leave him as he is
+  lastNonce = a.nonce;
+  cues = a.cues || [];
+  life.accents = findAccents(a.env, a.env_rate || 50);
+  audio.src = a.audio;
+  if (tune) {
+    buildTimeline();
+    if (a.autoplay) { audio.currentTime = 0; audio.playbackRate = +$('tSpeed').value; audio.play().catch(() => {}); }
+    return;
+  }
+  if (a.autoplay) audio.play().catch(e => {        // browser may block autoplay: say so, use Play
+    $('status').textContent = 'The browser blocked the sound. Press ▶ Play under the reply.';
+    console.log('Cicero head: autoplay blocked: ' + e); });
+}
+
+// ---------- Speech in parts: a reply arrives one sentence at a time ----------
+// Python sends each part once, as soon as it is ready (first = its position in the reply), with the
+// same turn id (nonce) and more = true while parts are still to come. He starts with the first part at once and plays
+// each next one as soon as the one before ends; if the next one is not there yet, he waits for it
+// (still counting as talking). A new nonce (a new reply, or Play) starts over from the first part.
+let parts = [], partIdx = 0, partsMore = false, waitingNext = false;
+function loadPart(i) {
+  const p = parts[i]; partIdx = i;
+  cues = p.cues || [];
+  life.accents = findAccents(p.env, p.env_rate || 50);
+  audio.src = p.audio;
+}
+function playPart(i, first) {
+  loadPart(i);
+  audio.play().catch(e => {
+    if (first) $('status').textContent = 'The browser blocked the sound. Press ▶ Play under the reply.';
+    console.log('Cicero head: play blocked: ' + e);
+  });
+}
+function addParts(a) {                             // the parts sent this time go after those already here
+  const first = a.first || 0;
+  if (first > parts.length) {                       // a part never arrived: say so, play what is here
+    console.error(`Cicero head: part ${parts.length + 1} of this reply never arrived (got part ${first + 1})`);
+    partsMore = false; return;
+  }
+  a.parts.forEach((p, i) => { if (first + i >= parts.length) parts.push(p); });
+}
+function takeParts(a) {
+  partsMore = !!a.more;
+  if (a.nonce !== lastNonce) {                      // a new reply (or Play): start over
+    lastNonce = a.nonce; parts = []; waitingNext = false;
+    if (a.first) {                                  // back on the page after its reply was said: stay quiet
+      console.log(`Cicero head: reply ${a.nonce} is new here but starts at sentence ${a.first + 1}: staying quiet`);
+      partsMore = false; return;
+    }
+    addParts(a);
+    if (!parts.length) return;
+    if (a.autoplay) playPart(0, true); else loadPart(0);
+    return;
+  }
+  addParts(a);                                      // the same reply: more parts have arrived
+  if (waitingNext && parts.length > partIdx + 1) { waitingNext = false; playPart(partIdx + 1); }
+  else if (waitingNext && !partsMore) waitingNext = false;          // no more coming: he has finished
+}
+function nextPart() {                               // a part has ended
+  if (tune) return;
+  if (partIdx + 1 < parts.length) playPart(partIdx + 1);
+  else waitingNext = partsMore;                     // the next part is still being made
+}
+const talking = () => !audio.paused || waitingNext;
+
+function cueAt(t) { return cues.find(c => t >= c.start && t < c.end); }
+function currentLetter() {
+  if (held) return held;
+  if (audio.paused && !tune) return 'X';
+  if (audio.paused && audio.currentTime === 0) return 'X';
+  const c = cueAt(audio.currentTime); return c ? c.value : 'X';
+}
+
+// ---------- Tuning panel ----------
+let held = null;        // shape being held on the face (and edited)
+let editing = 'D';
+function buildPanel() {
+  if (!CC5) for (const id of ['tab_mouth', 'tab_emotions']) {   // no CC5 face shapes: nothing to set there
+    const tab = $(id);
+    for (const c of tab.children) if (!c.classList.contains('tabhelp')) c.style.display = 'none';
+    const n = document.createElement('div'); n.className = 'note'; n.style.fontSize = '13px';
+    n.textContent = `${SKEL_NOTE} There is nothing to set here.`;
+    tab.prepend(n);
+  }
+  $('shapes').innerHTML = '';
+  for (const L of ORDER) {
+    const b = document.createElement('button');
+    b.id = 'sb_' + L; b.style.borderLeftColor = INFO[L][1];
+    b.innerHTML = `<b>${L}</b>${INFO[L][0]}`;
+    b.onclick = () => { audio.pause(); held = L; editing = L; refreshPanel(); };
+    $('shapes').appendChild(b);
+  }
+  $('tPlay').onclick = () => { if (audio.paused) { if (audio.ended) audio.currentTime = 0; audio.playbackRate = +$('tSpeed').value; audio.play(); $('tPlay').textContent = '❚❚ Pause'; } else audio.pause(); };
+  $('tSpeed').onchange = () => { audio.playbackRate = +$('tSpeed').value; };
+  $('tLife').onchange = () => { life.on = $('tLife').checked; if (!life.on) resetLife(); };
+  buildLifeSliders();
+  buildHairSliders();
+  buildLightSliders();
+  buildEmotionPanel();
+  buildVoicePanel();
+  buildSpeakRow();
+  buildListenPanel();
+  buildDemosPanel();
+  $('demoAdd').onclick = addDemoList;
+  $('demoWord').onkeydown = e => { if (e.key === 'Enter') addDemoList(); };
+  showBodyPanel();
+  buildTwistPanel();
+  $('loadReport').textContent = fbxReport || '';
+  $('styleTitle').textContent = `Speaking style of ${charName}`;
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+  $('helpBtn').onclick = () => { helpOn = !helpOn; showHelp(); };
+  showTab(lastTab());                     // the tab that was open, also for another character
+  $('tPrev').onclick = () => step(-1);
+  $('tNext').onclick = () => step(1);
+  $('tl').onclick = e => { const r = $('tl').getBoundingClientRect(); audio.pause(); held = null;
+    audio.currentTime = (e.clientX - r.left) / r.width * duration(); selectFromTime(); };
+  $('saveBtn').onclick = () => {
+    SHAPES._hair = { ...HAIR };
+    SHAPES._twist = { ...TWIST };
+    SHAPES._light = { ...LIGHT };
+    SHAPES._emotions = structuredClone(EMO);
+    const out = structuredClone(SHAPES), shared = emotionsFrom(savedShapes._emotions || {});
+    out._face = { ...(savedShapes._face || {}), [charName]: { mouth: {}, emotion_faces: {} } };
+    for (const L of ORDER) { out._face[charName].mouth[L] = structuredClone(SHAPES[L]);
+                             out[L] = structuredClone(savedShapes[L] || MOUTH_START[L]); }   // the shared set stays
+    for (const m of MOODS) { out._face[charName].emotion_faces[m] = structuredClone(EMO.recipes[m].face);
+                             out._emotions.recipes[m].face = structuredClone(shared.recipes[m].face); }
+    send('streamlit:setComponentValue', { value: { shapes: out, style: { ...LIFE }, voice: voiceNow,
+                                                   listening: LISTEN, demos: DEMOS, savedAt: Date.now() }, dataType: 'json' });
+    savedShapes = out; savedStyle = { ...LIFE }; savedVoice = voiceNow; buildVoicePanel();
+    if (LISTEN) LISTEN_SAVED = { ...LISTEN };
+    $('saveMsg').textContent = 'Saved';
+  };
+  // Match Cicero values (Mouth and Emotions tabs): Cicero's mouth shapes / emotion faces, as saved
+  $('matchBtn').onclick = () => {
+    const part = currentTab === 'mouth' ? 'mouth' : 'emotions';
+    useFace(faceOf('Cicero'), part);
+    held = null; emoHeld = null; refreshPanel(); buildEmotionPanel();
+    $('saveMsg').textContent = `${part === 'mouth' ? 'Mouth shapes' : 'Emotion faces'} set to Cicero's (not saved yet)`;
+    console.log(`Cicero head: ${charName}: ${part === 'mouth' ? 'mouth shapes' : 'emotion faces'} set to Cicero's values (not saved yet)`);
+  };
+  // Restore Default Settings: only the tab you are on. Nothing is stored until Save settings.
+  $('resetBtn').onclick = () => {
+    if (currentTab === 'mouth') {
+      for (const L of ORDER) SHAPES[L] = structuredClone(MOUTH_START[L]);
+      held = null; refreshPanel();
+    } else if (currentTab === 'life') {               // speaking style and emotion timing
+      LIFE = { ...LIFE_START }; buildLifeSliders();
+      EMO.timing = { ...EMO_START.timing }; buildEmotionPanel();
+    } else if (currentTab === 'motion') {             // every emotion's head motion
+      for (const m of MOODS) EMO.recipes[m].motion = structuredClone(EMO_START.recipes[m].motion);
+      emoHeld = null; buildEmotionPanel();
+    } else if (currentTab === 'emotions') {           // the emotions' faces
+      for (const m of MOODS) EMO.recipes[m].face = structuredClone(EMO_START.recipes[m].face);
+      emoHeld = null; buildEmotionPanel();
+    } else if (currentTab === 'hair') {
+      HAIR = { ...HAIR_START }; applyHair(); buildHairSliders();
+    } else if (currentTab === 'voice') {
+      voiceNow = savedVoice; buildVoicePanel();       // a voice has no factory default: his saved voice
+      send('streamlit:setComponentValue', { value: { try_voice: savedVoice, at: Date.now() }, dataType: 'json' });
+    } else if (currentTab === 'listening' && LISTEN) {
+      LISTEN = { ...LISTEN_START }; buildListenPanel(); sendListen();
+    } else if (currentTab === 'body') {
+      TWIST = { ...TWIST_START }; buildTwistPanel();
+      if (bodyLib && bodyLib.src) buildBodyClips();
+      setBody('head');                                 // as before: head animation only
+    } else if (currentTab === 'light') {
+      LIGHT = { ...LIGHT_START }; applyLight(); buildLightSliders();
+    } else if (currentTab === 'demos' && DEMOS) {     // the plain link only; the demo lists stay
+      DEMOS.default_hidden = DEMO_CHARS.filter(c => c.language === 'maori').map(c => c.name);
+      buildDemosPanel();
+    }
+    const what = { mouth: 'Mouth shapes', life: 'Speaking style', emotions: 'Emotion faces', motion: 'Emotion motion',
+                   hair: 'Hair', voice: 'Voice (his saved voice)', listening: 'Listen settings', body: 'Body animation',
+                   light: 'Light', demos: 'Plain link characters' }[currentTab];
+    $('saveMsg').textContent = `${what} restored to defaults (not saved yet)`;
+  };
+  refreshPanel();
+}
+const duration = () => cues.length ? cues[cues.length - 1].end : (audio.duration || 1);   // no cues: not a CC5 face
+function step(dir) {
+  if (!cues.length) return;
+  audio.pause(); held = null;
+  let i = cues.findIndex(c => audio.currentTime >= c.start && audio.currentTime < c.end);
+  i = Math.min(cues.length - 1, Math.max(0, (i < 0 ? 0 : i + dir)));
+  audio.currentTime = cues[i].start + 0.001; selectFromTime();
+}
+function selectFromTime() { const c = cueAt(audio.currentTime); if (c) editing = c.value; refreshPanel(); }
+function buildTimeline() {
+  $('tl').querySelectorAll('.seg').forEach(s => s.remove());
+  cues.forEach(c => {
+    const d = document.createElement('div'); d.className = 'seg'; d.dataset.v = c.value;
+    d.style.left = (c.start / duration() * 100) + '%'; d.style.width = ((c.end - c.start) / duration() * 100) + '%';
+    d.style.background = INFO[c.value][1]; d.textContent = (c.end - c.start) / duration() > 0.02 ? c.value : '';
+    $('tl').insertBefore(d, $('ph'));
+  });
+  refreshPanel();
+}
+function buildLifeSliders() {
+  // head 1 = a drift of about ±2.5°; 25 = about ±60°. nod 1 = nods of about 1.6°; 20 = about 30°.
+  const rows = [['Head movement (× normal)', 'head', 0, 25, 0.05], ['Smoothness (s)', 'smooth', 0.05, 5, 0.05],
+                ['Nods & brows (× normal)', 'nod', 0, 20, 0.05], ['Blink every (s)', 'blinkEvery', 0.5, 20, 0.1],
+                ['Look around after (s)', 'idleAfter', 0, 60, 0.5], ['Look around how far (°)', 'wander', 0, 90, 1]];
+  $('lifeSliders').innerHTML = '';
+  for (const [label, k, min, max, stp] of rows) {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = `<span>${label}</span><input type="range" min="${min}" max="${max}" step="${stp}" value="${LIFE[k]}"><span>${(+LIFE[k]).toFixed(2)}</span>`;
+    const inp = r.querySelector('input'), out = r.lastChild;
+    inp.oninput = () => { LIFE[k] = +inp.value; out.textContent = (+inp.value).toFixed(2); $('saveMsg').textContent = 'Unsaved changes';
+      if (!$('tLife').checked) { $('tLife').checked = true; life.on = true; } held = null; };
+    $('lifeSliders').appendChild(r);
+  }
+}
+function buildLightSliders() {
+  $('lightSliders').innerHTML = '';
+  const r = document.createElement('div'); r.className = 'row';
+  r.innerHTML = `<span>Brightness (1 = as before)</span><input type="range" min="0.2" max="4" step="0.05" value="${LIGHT.brightness}"><span>${(+LIGHT.brightness).toFixed(2)}</span>`;
+  const inp = r.querySelector('input'), out = r.lastChild;
+  inp.oninput = () => { LIGHT.brightness = +inp.value; out.textContent = (+inp.value).toFixed(2);
+    $('saveMsg').textContent = 'Unsaved changes'; applyLight(); };
+  $('lightSliders').appendChild(r);
+  const c = document.createElement('div'); c.style.margin = '10px 0 4px'; c.style.fontSize = '13px';
+  c.innerHTML = `<label style="cursor:pointer"><input type="checkbox" ${LIGHT.pbr ? 'checked' : ''}> CC5-style materials (physically based)</label>`;
+  c.querySelector('input').onchange = e => { LIGHT.pbr = e.target.checked; $('saveMsg').textContent = 'Unsaved changes'; applyLight();
+    console.log(`Cicero head: CC5-style materials ${LIGHT.pbr ? 'on' : 'off'}`); };
+  $('lightSliders').appendChild(c);
+}
+function buildHairSliders() {
+  $('hairSliders').innerHTML = '';
+  if (!hairMats.length) {
+    $('hairSliders').textContent = 'This head has no hair materials to adjust (only .fbx heads have them).';
+    return;
+  }
+  const rows = [['Cutoff (0 = original)', 'cutoff', 0, 0.9, 0.01], ['Density (1 = original)', 'density', 1, 8, 0.1],
+                ['Brightness (1 = original)', 'brightness', 0.3, 4, 0.05]];
+  for (const [label, k, min, max, stp] of rows) {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = `<span>${label}</span><input type="range" min="${min}" max="${max}" step="${stp}" value="${HAIR[k]}"><span>${(+HAIR[k]).toFixed(2)}</span>`;
+    const inp = r.querySelector('input'), out = r.lastChild;
+    inp.oninput = () => { HAIR[k] = +inp.value; out.textContent = (+inp.value).toFixed(2); $('saveMsg').textContent = 'Unsaved changes';
+      if (k !== 'density') applyHairCutBright(); };
+    if (k === 'density') inp.onchange = () => { for (const m of hairMats) applyHairDensity(m); };   // heavy: on release
+    $('hairSliders').appendChild(r);
+  }
+}
+let currentTab = 'mouth';
+let helpOn = false;
+function showHelp() {                     // the help of the tab you are on, at the top of that tab
+  $('helpBtn').classList.toggle('on', helpOn);
+  document.querySelectorAll('.tabhelp').forEach(h => { h.style.display = helpOn ? 'block' : 'none'; });
+  if (helpOn) $('tabBody').scrollTop = 0;
+}
+// The open tab is remembered in this browser, so choosing another character (a new tuner) opens the same tab
+const TAB_KEY = 'ciceroTunerTab';
+function lastTab() {
+  let t = null;
+  try { t = localStorage.getItem(TAB_KEY); } catch (e) { console.warn('Cicero head: cannot read the remembered tab: ' + e); }
+  return t && document.getElementById('tab_' + t) ? t : 'mouth';
+}
+function showTab(name) {
+  const before = currentTab;
+  currentTab = name; showHelp();
+  try { localStorage.setItem(TAB_KEY, name); } catch (e) { console.warn('Cicero head: cannot remember the tab: ' + e); }
+  if (tune && (name === 'listening') !== (before === 'listening'))      // Python shows or hides the test recorder
+    send('streamlit:setComponentValue', { value: { tab: name, at: Date.now() }, dataType: 'json' });
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  document.querySelectorAll('.tab').forEach(t => { t.style.display = t.id === 'tab_' + name ? 'block' : 'none'; });
+  $('matchBtn').style.display = (name === 'mouth' || name === 'emotions') && charName !== 'Cicero' ? '' : 'none';
+}
+// One slider row: label, slider, value
+function sliderRow(box, label, val, min, max, stp, onInput) {
+  const r = document.createElement('div'); r.className = 'row';
+  const dec = stp >= 1 ? 0 : stp < 0.01 ? 3 : 2;   // whole steps: no decimals; fine steps (microphone level): 3
+  r.innerHTML = `<span>${label}</span><input type="range" min="${min}" max="${max}" step="${stp}" value="${val}"><span>${(+val).toFixed(dec)}</span>`;
+  const inp = r.querySelector('input'), out = r.lastChild;
+  inp.oninput = () => { onInput(+inp.value); out.textContent = (+inp.value).toFixed(dec); $('saveMsg').textContent = 'Unsaved changes'; };
+  box.appendChild(r);
+}
+function buildEmotionPanel() {
+  $('emoButtons').innerHTML = '';
+  for (const m of MOODS) {
+    const b = document.createElement('button'); b.id = 'eb_' + m; b.textContent = m;
+    b.onclick = () => { emoEditing = m; emoHeld = emoHeld === m ? null : m; refreshEmotionPanel(); };
+    $('emoButtons').appendChild(b);
+  }
+  $('emoStrength').innerHTML = '';
+  sliderRow($('emoStrength'), 'Reaction magnitude', emoStrength, 0.1, 1, 0.05, v => { emoStrength = v; });
+  $('emoPlay').onclick = () => {              // as in a conversation: the reaction, then the sentence
+    emoHeld = null; refreshEmotionPanel(); audio.pause(); held = null;
+    startMood(emoEditing, emoStrength);
+    clearTimeout(reactTimer);
+    reactTimer = setTimeout(() => { if (cues.length) { audio.currentTime = 0; audio.playbackRate = +$('tSpeed').value; audio.play(); } }, 1500);
+  };
+  $('emoTiming').innerHTML = '';
+  for (const [label, k, min, max, stp] of [['Full reaction after he starts (s)', 'hold', 0, 10, 0.1],
+       ['Kept while talking (share)', 'sustain', 0, 1, 0.05], ['Fades over (s)', 'fade', 0.5, 60, 0.5],
+       ['Mouth part while talking', 'mouth', 0, 1, 0.05]])
+    sliderRow($('emoTiming'), label, EMO.timing[k], min, max, stp, v => { EMO.timing[k] = v; });
+  buildMotionPanel();
+  $('emoReport').textContent = emoMissing.length
+    ? `This head lacks ${emoMissing.length} of ${EMO_NAMES.length} emotion face shapes: ${emoMissing.join(', ')}`
+    : `This head has all ${EMO_NAMES.length} emotion face shapes.`;
+  refreshEmotionPanel();
+}
+// ---------- Speak row (under Play): which sentence he says; Python makes or finds the wav ----------
+function buildSpeakRow() {
+  const ask = value => send('streamlit:setComponentValue', { value: { ...value, at: Date.now() }, dataType: 'json' });
+  $('srcSentence').onchange = () => ask({ source: 'sentence:' + $('srcSentence').value });
+  $('uploadFile').onchange = () => {
+    const file = $('uploadFile').files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => ask({ upload: reader.result.split(',')[1] });    // the wav, as base64
+    reader.onerror = () => { $('status').textContent = `Could not read ${file.name}`; };
+    reader.readAsDataURL(file);
+    $('uploadFile').value = '';
+  };
+  refreshSpeakRow();
+}
+function refreshSpeakRow() {
+  if (!speakSources) { $('speakRow').style.display = 'none'; return; }
+  const s = speakSources;
+  const sel = $('srcSentence');
+  if (sel.options.length !== s.sentences.length) {               // his list: Latin (English)
+    sel.innerHTML = '';
+    s.sentences.forEach((t, i) => { const o = document.createElement('option'); o.value = i;
+                                    o.textContent = `${t.text} (${t.english})`; sel.appendChild(o); });
+  }
+  sel.value = String(s.chosen);
+  sel.disabled = !s.sentences.length;
+  sel.classList.toggle('on', s.current === 'sentence');
+  $('srcUpload').classList.toggle('on', s.current === 'upload');
+}
+// ---------- Listening tab: settings for the record button and for judging speech ----------
+// The test recorder is on the page under the tuner; it uses these values as they are now,
+// so each change (on release of a slider) is sent to Python.
+function sendListen() {
+  send('streamlit:setComponentValue', { value: { listen: { ...LISTEN }, at: Date.now() }, dataType: 'json' });
+}
+// ---------- Demos tab: which characters each link shows ----------
+function appAddress() {                   // the app's address as the visitor sees it (e.g. https://www.brandx.net:8501)
+  try { return window.parent.location.origin; } catch (e) { return window.location.origin; }
+}
+function demoChecks(box, isOn, setOn) {   // one tick box per character
+  box.innerHTML = '';
+  for (const c of DEMO_CHARS) {
+    const l = document.createElement('label');
+    l.innerHTML = `<input type="checkbox"> ${c.name} <span class="lang">${c.language}</span>`;
+    const inp = l.querySelector('input'); inp.checked = isOn(c.name);
+    inp.onchange = () => { setOn(c.name, inp.checked); $('saveMsg').textContent = 'Unsaved changes'; };
+    box.appendChild(l);
+  }
+}
+function buildDemosPanel() {
+  if (!DEMOS) { $('demoMsg').textContent = 'No demo settings were received.'; return; }
+  const home = appAddress() + '/';
+  $('demoPlainLink').textContent = home; $('demoPlainLink').href = home;
+  demoChecks($('demoPlain'), n => !DEMOS.default_hidden.includes(n), (n, on) => {
+    DEMOS.default_hidden = DEMOS.default_hidden.filter(x => x !== n);
+    if (!on) DEMOS.default_hidden.push(n);
+  });
+  const lists = $('demoLists'); lists.innerHTML = '';
+  const words = Object.keys(DEMOS.lists).sort();
+  if (!words.length) lists.innerHTML = '<div class="note">No demo lists yet.</div>';
+  for (const w of words) {
+    const box = document.createElement('div'); box.className = 'demoBox';
+    const url = home + '?' + w;
+    box.innerHTML = `<div class="demoHead"><a target="_blank"></a><button>Remove</button></div><div class="demoChars"></div>`;
+    const a = box.querySelector('a'); a.textContent = url; a.href = url;
+    box.querySelector('button').onclick = () => { delete DEMOS.lists[w]; $('saveMsg').textContent = 'Unsaved changes'; buildDemosPanel(); };
+    demoChecks(box.querySelector('.demoChars'), n => DEMOS.lists[w].includes(n), (n, on) => {
+      DEMOS.lists[w] = DEMOS.lists[w].filter(x => x !== n);
+      if (on) DEMOS.lists[w].push(n);
+    });
+    lists.appendChild(box);
+  }
+}
+function addDemoList() {
+  const w = $('demoWord').value.trim().toLowerCase();
+  if (!/^[a-z0-9_-]+$/.test(w)) { $('demoMsg').textContent = 'One word: letters a–z, digits, - or _.'; return; }
+  if (DEMOS.lists[w]) { $('demoMsg').textContent = `There is already a demo list called ${w}.`; return; }
+  DEMOS.lists[w] = DEMO_CHARS.filter(c => c.language === w).map(c => c.name);   // ?latin: the Latin speakers
+  $('demoWord').value = ''; $('demoMsg').textContent = '';
+  $('saveMsg').textContent = 'Unsaved changes';
+  buildDemosPanel();
+}
+function buildListenPanel() {
+  if (!LISTEN) return;
+  const modes = $('vowelModes'); modes.innerHTML = '';
+  for (const [k, label] of Object.entries(VOWEL_MODES)) {
+    const b = document.createElement('button'); b.textContent = label; b.classList.toggle('on', LISTEN.vowel_length === k);
+    b.onclick = () => { LISTEN.vowel_length = k; $('saveMsg').textContent = 'Unsaved changes'; buildListenPanel(); sendListen(); };
+    modes.appendChild(b);
+  }
+  $('listenSliders').innerHTML = '';
+  for (const [label, k, min, max, stp] of [['Stop recording after this many seconds of quiet', 'silence_seconds', 0.5, 15, 0.5],
+       ['Microphone level that counts as sound (raise in a noisy room)', 'threshold', 0.001, 0.2, 0.001],
+       ['Not a sensible sentence below this grammar score', 'sense_threshold', 0, 100, 1]]) {
+    sliderRow($('listenSliders'), label, LISTEN[k], min, max, stp, v => { LISTEN[k] = v; });
+    $('listenSliders').lastChild.querySelector('input').onchange = sendListen;    // on release
+  }
+}
+function buildVoicePanel() {
+  if (!VOICES) { $('voiceTitle').textContent = 'No voice choice here'; return; }
+  $('voiceTitle').textContent = `${charName}'s voice — click one to choose it`;
+  const list = $('voiceList'); list.innerHTML = '';
+  for (const [id, label] of Object.entries(VOICES.choices)) {
+    const d = document.createElement('div'); d.className = 'vItem'; d.dataset.id = id;
+    d.innerHTML = `${label.replace(/\s+\|\s+/g, ' · ')} (${id})` + (id === savedVoice ? '<span class="saved">saved</span>' : '');
+    d.onclick = () => {
+      voiceNow = id; markVoice();
+      $('saveMsg').textContent = voiceNow === savedVoice ? '' : 'Unsaved changes';
+      $('voiceMsg').textContent = 'Press ▶ Play, or choose a sentence in the Speak row, to hear this voice.';
+      send('streamlit:setComponentValue', { value: { try_voice: id, at: Date.now() }, dataType: 'json' });
+    };
+    list.appendChild(d);
+  }
+  markVoice();
+}
+function markVoice() {
+  document.querySelectorAll('.vItem').forEach(d => d.classList.toggle('sel', d.dataset.id === voiceNow));
+}
+function refreshEmotionPanel() {
+  if (!tune) return;
+  for (const m of MOODS) { $('eb_' + m).classList.toggle('sel', m === emoEditing); $('eb_' + m).classList.toggle('held', m === emoHeld); }
+  const r = EMO.recipes[emoEditing];
+  $('emoTitle').textContent = `Editing ${emoEditing}${emoHeld === emoEditing ? ' (held on the face)' : ''}`;
+  $('emoSliders').innerHTML = '';
+  for (const c of EMO_NAMES)
+    sliderRow($('emoSliders'), c.replace(/_/g, ' ') + (EMO_CONTROLS[c].mouth ? ' *' : ''), r.face[c] || 0, 0, 1, 0.05,
+              v => { r.face[c] = v; if (emoHeld !== emoEditing) { emoHeld = emoEditing; refreshEmotionButtons(); } });
+  sliderRow($('emoSliders'), 'Jaw open (°) *', r.face.Jaw_Open || 0, 0, 40, 0.5,
+            v => { r.face.Jaw_Open = v; if (emoHeld !== emoEditing) { emoHeld = emoEditing; refreshEmotionButtons(); } });
+  $('emoSliders').insertAdjacentHTML('beforeend', '<div class="note">* mouth: reduced while he talks (Emotion timing, in the Speaking Style tab)</div>');
+}
+// Emotion Motion tab: one emotion's head motion (all characters). Moving a slider holds that emotion on his face.
+let motionMood = 'pleased';
+function buildMotionPanel() {
+  const sel = $('motionEmo');
+  if (!sel.options.length) for (const m of MOODS) { const o = document.createElement('option'); o.value = m; o.textContent = m; sel.appendChild(o); }
+  sel.value = motionMood;
+  sel.onchange = () => { motionMood = sel.value; emoHeld = motionMood; refreshEmotionButtons(); buildMotionPanel(); };
+  const r = EMO.recipes[motionMood];
+  $('emoMotion').innerHTML = '';
+  for (const [label, k, min, max, stp] of MOTION_ROWS)
+    sliderRow($('emoMotion'), label, r.motion[k] || 0, min, max, stp,
+              v => { r.motion[k] = v; if (emoHeld !== motionMood) { emoHeld = motionMood; refreshEmotionButtons(); } });
+}
+function refreshEmotionButtons() {
+  for (const m of MOODS) $('eb_' + m).classList.toggle('held', m === emoHeld);
+  $('emoTitle').textContent = `Editing ${emoEditing}${emoHeld === emoEditing ? ' (held on the face)' : ''}`;
+}
+function refreshPanel() {
+  if (!tune) return;
+  for (const L of ORDER) $('sb_' + L).classList.toggle('sel', L === editing);
+  document.querySelectorAll('.seg').forEach(s => s.classList.toggle('sel', s.dataset.v === editing));
+  const s = SHAPES[editing];
+  $('editTitle').textContent = `Editing ${editing} — ${INFO[editing][0]}`;
+  const rows = [['Jaw (degrees)', s.jaw, 0, 40, 0.5, v => s.jaw = v]];
+  for (const n of NAMES) rows.push([n.replace('V_', ''), s.morphs[n] || 0, 0, 1.5, 0.05,
+    v => { if (v > 0) s.morphs[n] = v; else delete s.morphs[n]; }]);
+  $('sliders').innerHTML = '';
+  for (const [label, val, min, max, stp, set] of rows) {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = `<span>${label}</span><input type="range" min="${min}" max="${max}" step="${stp}" value="${val}"><span>${(+val).toFixed(2)}</span>`;
+    const inp = r.querySelector('input'), out = r.lastChild;
+    inp.oninput = () => { set(+inp.value); out.textContent = (+inp.value).toFixed(2); held = editing; audio.pause(); $('saveMsg').textContent = 'Unsaved changes'; };
+    $('sliders').appendChild(r);
+  }
+}
+
+// ---------- Animation loop ----------
+const current = Object.fromEntries(NAMES.map(n => [n, 0]));
+let currentJaw = 0, lastLetter = null;
+const JAW_AXIS = new THREE.Vector3(0, 0, 1), q = new THREE.Quaternion();
+const clock = new THREE.Clock();
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.1);
+  const slow = tune ? audio.playbackRate : 1;              // keep smoothing in step with slow motion
+  const k = 1 - Math.exp(-dt * slow / SMOOTH);
+  const L = currentLetter(), s = SHAPES[L] || SHAPES.X;
+  for (const n of NAMES) current[n] += ((s.morphs[n] || 0) - current[n]) * k;
+  currentJaw += (s.jaw - currentJaw) * k;
+  for (const { mesh, slots } of targets) for (const n in slots) for (const i of slots[n]) mesh.morphTargetInfluences[i] = current[n];
+  mixer.update(dt);                       // Body tab: the idle first, so our head motion lands on top of it
+  if (life.on && !held) updateLife(dt, talking());
+  updateMood(dt, talking());              // the mood (also while a mouth shape is held)
+  writeFace(talking());                   // blinks, brow accents and emotions
+  // jaw: the mouth shape's angle plus the emotions' (a smile opens the jaw a little)
+  if (jaw) jaw.quaternion.copy(jawRest).multiply(q.setFromAxisAngle(JAW_AXIS, THREE.MathUtils.degToRad(currentJaw + emoJaw)));
+  moveMustache();                         // the mustache follows the upper lip (face shapes only)
+  if (tune) {
+    $('ph').style.left = (audio.currentTime / duration() * 100) + '%';
+    if (L !== lastLetter) {
+      $('capLetter').textContent = L; $('capSounds').textContent = INFO[L][0];
+      for (const x of ORDER) $('sb_' + x).classList.toggle('live', x === L);
+      lastLetter = L;
+    }
+    $('capHold').textContent = held ? 'holding — press Play to release' : (audio.paused ? 'paused' : '');
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+ready = true;
+$('status').textContent = '';
+if (stacheError) { $('status').textContent = stacheError; $('status').style.color = '#e05a4a'; }
+resize(); frame(); applyArgs();
+// Tuner: tell Python his head is on screen (Configuration makes his sentence only after this)
+if (tune) send('streamlit:setComponentValue', { value: { ready: true, at: Date.now() }, dataType: 'json' });
+window.__ready = true;
+window.__att = att; window.__wake = wake; window.__updateAttention = updateAttention;   // for testing
+window.__mood = mood; window.__moodW = moodW; window.__startMood = startMood; window.__updateMood = updateMood;   // for testing
+window.__state = () => ({ t: audio.currentTime, paused: audio.paused, letter: currentLetter(), mouth: { ...current }, jaw: currentJaw, life: { t: life.t, blinkT: life.blinkT, nextBlink: life.nextBlink, blink: life.blink, gaze: { ...life.gaze }, accent: life.accent, accents: life.accents, on: life.on, pose: { ...life.pose2 } } });   // for testing
+</script>
+</body>
+</html>

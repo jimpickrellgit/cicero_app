@@ -1,0 +1,14 @@
+# File: .gitattributes
+# Location: cicero_app_v10/.gitattributes (top folder of the project)
+# Copyright (c) 2026 Jim Pickrell. All rights reserved.
+# Date: 2026-12-17
+# Version: 1.0.0
+#
+# Character model files (.fbx, .glb) are stored with Git LFS (GitHub's large-file storage)
+# instead of in git itself. GitHub refuses ordinary files over 100 MB.
+# Both spellings are listed because the file names use both.
+
+*.fbx filter=lfs diff=lfs merge=lfs -text
+*.Fbx filter=lfs diff=lfs merge=lfs -text
+*.FBX filter=lfs diff=lfs merge=lfs -text
+*.glb filter=lfs diff=lfs merge=lfs -text

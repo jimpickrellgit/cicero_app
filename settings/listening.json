@@ -1,0 +1,6 @@
+{
+  "vowel_length": "clear",
+  "silence_seconds": 3,
+  "threshold": 0.015,
+  "sense_threshold": 60
+}

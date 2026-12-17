@@ -1,0 +1,183 @@
+<!doctype html>
+<!-- File:      index.html
+     Location:  cicero_app_v3/cicero_listen/recorder_frontend/index.html
+     Copyright (c) 2026 Jim Pickrell. All rights reserved.
+     Date:      2026-10-21
+     Version:   v3
+     Last modified: 2026-10-21 (button is a plain outline: no drop shadow, no press-down movement) -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --accent: #ff4b4b;
+    --text: #31333f;
+    --muted: #6b6f7b;
+    --track: rgba(128, 128, 128, 0.2);
+    --font: "Source Sans Pro", "Source Sans 3", system-ui, sans-serif;
+  }
+  html, body { margin: 0; background: transparent; font-family: var(--font); color: var(--text); }
+  .wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 8px 6px 10px; }
+
+  button {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--font); font-size: 17px; font-weight: 600;
+    padding: 13px 26px; border-radius: 10px; cursor: pointer;
+    color: var(--accent); background: transparent;
+    border: 2px solid var(--accent);
+    transition: background 150ms ease, color 150ms ease;
+  }
+  button:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  button:active { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+  button:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 3px; }
+  button:disabled { opacity: 0.5; cursor: default; }
+
+  button.recording { background: var(--accent); color: #fff; }
+  button.recording:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
+
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; flex: none; }
+  button.recording .dot { border-radius: 2px; animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+
+  .meter { width: 220px; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; visibility: hidden; }
+  .meter.on { visibility: visible; }
+  .meter span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 80ms linear; }
+
+  .status { font-size: 15px; color: var(--muted); min-height: 1.3em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <button id="btn" type="button"><span class="dot"></span><span id="label">Start recording</span></button>
+  <div class="meter" id="meter"><span id="level"></span></div>
+  <div class="status" id="status">Press the button and speak.</div>
+</div>
+
+<script>
+  // --- Minimal Streamlit component protocol (no build step needed) ---
+  function send(type, data) {
+    window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type: type }, data || {}), "*");
+  }
+  function setHeight() { send("streamlit:setFrameHeight", { height: document.body.scrollHeight }); }
+
+  let args = { silence_seconds: 3, threshold: 0.015 };
+
+  window.addEventListener("message", function (event) {
+    if (!event.data || event.data.type !== "streamlit:render") return;
+    args = Object.assign(args, event.data.args || {});
+    const theme = event.data.theme;
+    if (theme) {
+      const root = document.documentElement.style;
+      if (theme.primaryColor) root.setProperty("--accent", theme.primaryColor);
+      if (theme.textColor) { root.setProperty("--text", theme.textColor); root.setProperty("--muted", theme.textColor); }
+      if (theme.font) root.setProperty("--font", theme.font);
+    }
+    setHeight();
+  });
+  send("streamlit:componentReady", { apiVersion: 1 });
+
+  // --- Recorder ---
+  const btn = document.getElementById("btn");
+  const label = document.getElementById("label");
+  const meter = document.getElementById("meter");
+  const level = document.getElementById("level");
+  const status = document.getElementById("status");
+
+  let recording = false, stream, ctx, analyser, recorder, chunks, timer, lastSound, heard, stopReason;
+
+  btn.addEventListener("click", function () { recording ? stop("button") : start(); });
+
+  // Tell the talking head (another frame on the same page) so Cicero pays attention:
+  // "listening" = recording started, "heard" = something was recorded, "quiet" = nothing was heard
+  let channel = null;
+  try { channel = new BroadcastChannel("cicero"); } catch (e) {}
+  function announce(type) { try { if (channel) channel.postMessage({ type: type }); } catch (e) {} }
+
+  async function start() {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+    } catch (err) {
+      status.textContent = "I couldn't use the microphone. Please allow access in your browser and try again.";
+      return;
+    }
+    ctx = new AudioContext();
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    ctx.createMediaStreamSource(stream).connect(analyser);
+
+    chunks = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop = finish;
+    recorder.start();
+
+    recording = true; heard = false; lastSound = performance.now();
+    announce("listening");
+    btn.classList.add("recording");
+    label.textContent = "Stop recording";
+    meter.classList.add("on");
+    status.textContent = "Recording… it stops after " + args.silence_seconds + " seconds of quiet.";
+    setHeight();
+    timer = setInterval(watchLevel, 100);
+  }
+
+  function watchLevel() {
+    const buf = new Float32Array(analyser.fftSize);
+    analyser.getFloatTimeDomainData(buf);
+    let sum = 0;
+    for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+    const rms = Math.sqrt(sum / buf.length);
+    level.style.width = Math.min(100, rms * 600) + "%";
+
+    const now = performance.now();
+    if (rms > args.threshold) { lastSound = now; heard = true; }
+    if (now - lastSound > args.silence_seconds * 1000) stop("silence");
+  }
+
+  function stop(reason) {
+    if (!recording) return;
+    recording = false;
+    stopReason = reason;
+    clearInterval(timer);
+    btn.disabled = true;
+    recorder.stop();               // triggers finish()
+    stream.getTracks().forEach(function (t) { t.stop(); });
+    ctx.close();
+  }
+
+  function finish() {
+    btn.classList.remove("recording");
+    btn.disabled = false;
+    label.textContent = "Start recording";
+    meter.classList.remove("on");
+    level.style.width = "0";
+
+    announce(heard ? "heard" : "quiet");
+    if (!heard) {
+      status.textContent = "I didn't hear anything, so I've stopped. Press the button whenever you're ready.";
+      setHeight();
+      return;
+    }
+    status.textContent = "";      // what happens next is shown by the page itself
+    setHeight();
+
+    const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+    const reader = new FileReader();
+    reader.onloadend = function () {
+      send("streamlit:setComponentValue", {
+        dataType: "json",
+        value: {
+          id: Date.now(),
+          audio: reader.result.split(",")[1],
+          mime: blob.type,
+          reason: stopReason
+        }
+      });
+    };
+    reader.readAsDataURL(blob);
+  }
+</script>
+</body>
+</html>

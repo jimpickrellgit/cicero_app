@@ -1,0 +1,18 @@
+# File:      .gitignore
+# Location:  cicero_app_v10/.gitignore (the app folder itself)
+# Copyright (c) 2026 Jim Pickrell. All rights reserved.
+# Date:      2026-12-17
+# Version:   1.0.0
+#
+# Files git leaves out of the repository.
+
+# CC5's own files for loading a character back into CC5: the app never reads them,
+# and they are larger than GitHub accepts (100 MB per file)
+*.fbxkey
+
+# Python's compiled copies, made again automatically
+__pycache__/
+*.pyc
+
+# Output of the diagnosis program, made again on every run
+fbx_check.csv

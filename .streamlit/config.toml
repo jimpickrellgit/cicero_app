@@ -1,0 +1,7 @@
+# One look for the whole app: parchment page, dark text, Roman red for every action.
+[theme]
+base = "light"
+primaryColor = "#8a1c1c"
+backgroundColor = "#fbf7f0"
+secondaryBackgroundColor = "#efe4d2"
+textColor = "#2a1a10"
